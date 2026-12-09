@@ -26,3 +26,6 @@ services:
       name: car114-data
       mountPath: /var/data
       sizeGB: 1
+    domains:
+      - car114.co.kr
+      - www.car114.co.kr
