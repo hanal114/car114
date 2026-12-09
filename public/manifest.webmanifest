@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "반값차수리 CAR114",
+  "short_name": "CAR114",
+  "description": "차 몰라도 괜찮아요. 느낀 대로 체크하면 고장 부위를 알려드려요. 무료 고장 체크와 반값 수리 견적.",
+  "lang": "ko",
+  "start_url": "./?source=pwa#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ee",
+  "theme_color": "#0d1626",
+  "categories": ["auto", "utilities", "lifestyle"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "무료 고장 체크", "short_name": "고장 체크", "url": "./?source=pwa#free", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "신청 조회", "short_name": "신청 조회", "url": "./?source=pwa#lookup", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

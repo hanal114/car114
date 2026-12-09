@@ -1,0 +1,28 @@
+# Render 배포 설정 (Blueprint)
+services:
+  - type: web
+    name: car114
+    runtime: node
+    region: singapore          # 한국에서 가장 가까운 지역
+    plan: starter              # 디스크(데이터 저장)는 유료 플랜에서만 사용 가능
+    buildCommand: npm install  # 외부 패키지가 없어 바로 끝납니다
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR          # 신청서·회원·설정이 저장되는 곳 (아래 디스크)
+        value: /var/data
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD    # 관리자 첫 로그인 비밀번호 (로그인 후 관리자 화면에서 바꿀 수 있음)
+        sync: false
+      - key: SITE_URL          # 도메인 연결 후 https://도메인 으로 입력
+        sync: false
+    disk:
+      name: car114-data
+      mountPath: /var/data
+      sizeGB: 1

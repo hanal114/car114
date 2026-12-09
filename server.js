@@ -1,0 +1,251 @@
+// 반값차수리 CAR114 서버 — 외부 패키지 없이 Node.js만으로 동작
+// - public/ 의 화면(index.html, 앱 아이콘, 영상)을 보여 줍니다.
+// - 화면이 쓰던 저장 기능(claude.use('db'))을 이 서버의 /api 로 바꿔 연결합니다.
+// - 관리자만 사이트 설정을 바꾸고 신청 목록(전화번호 등)을 볼 수 있습니다.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 3000;
+const PUBLIC = path.join(__dirname, 'public');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'car114.json');
+const UP_DIR = path.join(DATA_DIR, 'uploads');
+fs.mkdirSync(UP_DIR, { recursive: true });
+
+// ── 저장소 (JSON 파일 하나) ──
+let D = { docs: {}, cols: {}, secret: crypto.randomBytes(32).toString('hex'), adminPw: '' };
+try { D = Object.assign(D, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) { /* 처음 실행 */ }
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 300);
+}
+function flush() {
+  clearTimeout(saveTimer);
+  const tmp = DB_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(D));
+  fs.renameSync(tmp, DB_FILE);
+}
+// content/carinfo.json 의 '자동차 관련 정보' 글을 합칩니다 (저장소에 글을 올리면 배포 때 반영)
+try {
+  const seed = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'carinfo.json'), 'utf8')).items || [];
+  const cur = (D.docs['site/carinfo'] && D.docs['site/carinfo'].items) || [];
+  const have = new Set(cur.map(x => x.id)); const add = seed.filter(x => x && x.id && !have.has(x.id));
+  if (add.length) D.docs['site/carinfo'] = Object.assign({}, D.docs['site/carinfo'], { items: [...add, ...cur].sort((a, b) => String(b.date).localeCompare(String(a.date))) });
+} catch (e) { /* 글 파일이 없으면 넘어갑니다 */ }
+flush();
+// 매일 백업 1개 (최근 14개 보관)
+function backup() {
+  try {
+    const dir = path.join(DATA_DIR, 'backup'); fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, `car114-${new Date().toISOString().slice(0, 10)}.json`);
+    if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(D));
+    fs.readdirSync(dir).sort().slice(0, -14).forEach(x => fs.unlinkSync(path.join(dir, x)));
+  } catch (e) { console.error('backup', e.message); }
+}
+backup(); setInterval(backup, 6 * 3600e3);
+
+// ── 관리자 비밀번호 ──
+function hashPw(pw) { const s = crypto.randomBytes(16).toString('hex'); return s + ':' + crypto.scryptSync(pw, s, 32).toString('hex'); }
+function checkPw(pw, h) {
+  if (!h) return false; const [s, k] = h.split(':');
+  const a = Buffer.from(k, 'hex'), b = crypto.scryptSync(pw, s, 32);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+function adminPwOk(pw) {
+  if (D.adminPw) return checkPw(pw, D.adminPw);
+  return !!process.env.ADMIN_PASSWORD && pw === process.env.ADMIN_PASSWORD;
+}
+
+// ── 서명 쿠키 ──
+const SECRET = process.env.SESSION_SECRET || D.secret;
+const sign = v => v + '.' + crypto.createHmac('sha256', SECRET).update(v).digest('base64url');
+function unsign(s) { if (!s) return null; const i = s.lastIndexOf('.'); if (i < 0) return null; const v = s.slice(0, i); const a = Buffer.from(sign(v)), b = Buffer.from(s); return a.length === b.length && crypto.timingSafeEqual(a, b) ? v : null; }
+function cookies(req) { const o = {}; (req.headers.cookie || '').split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) o[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); }); return o; }
+const SECURE = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+function isAdmin(req) { const v = unsign(cookies(req).c114adm); if (!v) return false; const [who, exp] = v.split('|'); return who === 'admin' && Number(exp) > Date.now(); }
+function setAdmin(res, on) {
+  const val = on ? sign(`admin|${Date.now() + 7 * 86400e3}`) : '';
+  res.setHeader('Set-Cookie', `c114adm=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${on ? 7 * 86400 : 0}${SECURE}`);
+}
+
+// ── 로그인 시도 제한 (IP당 10분에 10번) ──
+const tries = new Map();
+function tooMany(ip) { const now = Date.now(); const t = (tries.get(ip) || []).filter(x => now - x < 600e3); tries.set(ip, t); return t.length >= 10; }
+function addTry(ip) { (tries.get(ip) || tries.set(ip, []).get(ip)).push(Date.now()); }
+// 쓰기 제한 (IP당 1분에 60번)
+const writes = new Map();
+function writeLimited(ip) { const now = Date.now(); const t = (writes.get(ip) || []).filter(x => now - x < 60e3); t.push(now); writes.set(ip, t); return t.length > 60; }
+setInterval(() => { tries.clear(); writes.clear(); }, 3600e3);
+
+// ── 권한 규칙 ──
+// site/* : 누구나 읽기, 관리자만 쓰기 (사이트 문구·설정)
+// ops/main/* : 손님이 신청서를 남길 수 있는 곳. 읽기는 관리자만 (전화번호 보호)
+//   단, 아래 목록은 개인정보가 없어 누구나 읽을 수 있습니다.
+const PUBLIC_READ = new Set(['ops/main/diagEv', 'ops/main/agVisits']);
+const OK_COL = /^ops\/main\/[A-Za-z]{2,30}$/;
+const OK_DOC = /^site\/[A-Za-z]{2,30}$/;
+const OK_ID = /^[\w.-]{1,80}$/;
+
+// ── 요청 본문 ──
+function body(req, limit) {
+  return new Promise((ok, no) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > limit) { no(new Error('too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => ok(Buffer.concat(chunks)));
+    req.on('error', no);
+  });
+}
+const SEC_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN' };
+function json(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEC_HEADERS }); res.end(JSON.stringify(obj)); }
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.pdf': 'application/pdf' };
+
+function serveFile(req, res, file, cache) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return notFound(res);
+    const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    const head = { 'Content-Type': type, 'Cache-Control': cache, ...SEC_HEADERS };
+    const range = req.headers.range;
+    if (range && type === 'video/mp4') {
+      const m = /bytes=(\d*)-(\d*)/.exec(range); let s = m && m[1] ? +m[1] : 0; let e = m && m[2] ? +m[2] : st.size - 1;
+      if (s >= st.size || e >= st.size || s > e) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${s}-${e}/${st.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': e - s + 1 });
+      return fs.createReadStream(file, { start: s, end: e }).pipe(res);
+    }
+    res.writeHead(200, { ...head, 'Content-Length': st.size, ...(type === 'video/mp4' ? { 'Accept-Ranges': 'bytes' } : {}) });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+function notFound(res) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('페이지를 찾을 수 없습니다.'); }
+
+// index.html 에 연결 스크립트를 끼워 넣어 한 번만 만들어 둡니다.
+let INDEX = null;
+function indexHtml() {
+  if (INDEX) return INDEX;
+  let h = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
+  const bridge = fs.readFileSync(path.join(__dirname, 'lib', 'bridge.js'), 'utf8');
+  const gate = fs.readFileSync(path.join(__dirname, 'lib', 'gate.js'), 'utf8');
+  h = h.replace('<head>', '<head>\n<script>' + bridge + '</script>');
+  h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, '<script>' + gate + '</script>\n</body>');
+  INDEX = Buffer.from(h);
+  return INDEX;
+}
+
+const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
+
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://x');
+  const p = decodeURIComponent(u.pathname);
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  try {
+    if (p === '/healthz') return json(res, 200, { ok: true });
+
+    // ── 관리자 로그인 ──
+    if (p === '/api/me') return json(res, 200, { admin: isAdmin(req), needSetup: !D.adminPw && !process.env.ADMIN_PASSWORD });
+    if (p === '/api/login' && req.method === 'POST') {
+      if (tooMany(ip)) return json(res, 429, { error: '잠시 후 다시 시도해 주세요.' });
+      const b = JSON.parse((await body(req, 4096)).toString() || '{}');
+      const pw = String(b.pw || '');
+      if (!D.adminPw && !process.env.ADMIN_PASSWORD) {
+        // 처음 한 번: 입력한 비밀번호를 관리자 비밀번호로 정합니다.
+        if (pw.length < 8) return json(res, 400, { error: '비밀번호는 8자 이상으로 정해 주세요.' });
+        D.adminPw = hashPw(pw); save();
+      } else if (!adminPwOk(pw)) { addTry(ip); return json(res, 401, { error: '비밀번호가 맞지 않습니다.' }); }
+      if (!D.adminPw) { D.adminPw = hashPw(pw); save(); }
+      setAdmin(res, true); return json(res, 200, { ok: true });
+    }
+    if (p === '/api/logout' && req.method === 'POST') { setAdmin(res, false); return json(res, 200, { ok: true }); }
+    if (p === '/api/password' && req.method === 'POST') {
+      if (!isAdmin(req)) return json(res, 403, { error: '관리자만 바꿀 수 있습니다.' });
+      const b = JSON.parse((await body(req, 4096)).toString() || '{}');
+      if (!adminPwOk(String(b.old || ''))) return json(res, 401, { error: '지금 비밀번호가 맞지 않습니다.' });
+      if (String(b.pw || '').length < 8) return json(res, 400, { error: '새 비밀번호는 8자 이상으로 정해 주세요.' });
+      D.adminPw = hashPw(String(b.pw)); save(); return json(res, 200, { ok: true });
+    }
+    if (p === '/api/backup') {
+      if (!isAdmin(req)) return json(res, 403, { error: 'forbidden' });
+      flush();
+      const { adminPw, secret, ...data } = D;
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="car114-backup-${new Date().toISOString().slice(0, 10)}.json"`, 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify(data, null, 1));
+    }
+
+    // ── 사이트 설정 문서 (site/*) ──
+    if (p === '/api/doc') {
+      const dp = u.searchParams.get('path') || '';
+      if (!OK_DOC.test(dp)) return json(res, 400, { error: 'bad path' });
+      if (req.method === 'GET') return json(res, 200, { data: D.docs[dp] ?? null });
+      if (!isAdmin(req)) return json(res, 403, { error: '관리자만 저장할 수 있습니다.' });
+      if (req.method === 'PUT') { D.docs[dp] = JSON.parse((await body(req, 20 * 1024 * 1024)).toString()); save(); return json(res, 200, { ok: true }); }
+      if (req.method === 'DELETE') { delete D.docs[dp]; save(); return json(res, 200, { ok: true }); }
+    }
+
+    // ── 신청·기록 모음 (ops/main/*) ──
+    if (p === '/api/col') {
+      const cp = u.searchParams.get('path') || '';
+      if (!OK_COL.test(cp)) return json(res, 400, { error: 'bad path' });
+      const admin = isAdmin(req);
+      const col = D.cols[cp] || {};
+      if (req.method === 'GET') {
+        if (!admin && !PUBLIC_READ.has(cp)) return json(res, 200, { docs: [], hidden: true });
+        return json(res, 200, { docs: Object.entries(col).map(([id, data]) => ({ id, data })) });
+      }
+      const id = u.searchParams.get('id') || '';
+      if (!OK_ID.test(id)) return json(res, 400, { error: 'bad id' });
+      if (req.method === 'PUT') {
+        if (!admin && writeLimited(ip)) return json(res, 429, { error: '잠시 후 다시 시도해 주세요.' });
+        const data = JSON.parse((await body(req, (admin ? 20 : 2) * 1024 * 1024)).toString());
+        (D.cols[cp] = D.cols[cp] || {})[id] = data; save();
+        return json(res, 200, { ok: true });
+      }
+      if (req.method === 'DELETE') {
+        if (!admin) return json(res, 403, { error: '관리자만 지울 수 있습니다.' });
+        if (D.cols[cp]) delete D.cols[cp][id]; save(); return json(res, 200, { ok: true });
+      }
+    }
+
+    // ── 사진·파일 올리기 ──
+    if (p === '/api/upload' && req.method === 'POST') {
+      const admin = isAdmin(req);
+      if (!admin && writeLimited(ip)) return json(res, 429, { error: '잠시 후 다시 시도해 주세요.' });
+      const buf = await body(req, 10 * 1024 * 1024);
+      const t = String(req.headers['content-type'] || '').split(';')[0];
+      const ext = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif', 'application/pdf': '.pdf' }[t];
+      if (!ext) return json(res, 400, { error: '사진 또는 PDF만 올릴 수 있습니다.' });
+      const name = crypto.randomBytes(12).toString('hex') + ext;
+      fs.writeFileSync(path.join(UP_DIR, name), buf);
+      return json(res, 200, { id: name, url: '/uploads/' + name });
+    }
+    if (p.startsWith('/uploads/')) {
+      const f = path.basename(p);
+      if (!/^[a-f0-9]{24}\.(png|jpg|webp|gif|pdf)$/.test(f)) return notFound(res);
+      return serveFile(req, res, path.join(UP_DIR, f), 'public, max-age=31536000, immutable');
+    }
+
+    // ── 검색 노출 ──
+    const base = SITE_URL || `https://${req.headers.host}`;
+    if (p === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`); }
+    if (p === '/sitemap.xml') { res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' }); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>daily</changefreq></url></urlset>\n`); }
+
+    // ── 화면 ──
+    if (p === '/' || p === '/index.html') {
+      const h = indexHtml();
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...SEC_HEADERS });
+      return res.end(req.method === 'HEAD' ? undefined : h);
+    }
+    if (p === '/sw.js') return serveFile(req, res, path.join(PUBLIC, 'sw.js'), 'no-cache');
+    const f = path.join(PUBLIC, path.normalize(p).replace(/^(\.\.[\/\\])+/, ''));
+    if (!f.startsWith(PUBLIC + path.sep)) return notFound(res);
+    return serveFile(req, res, f, /\.(mp4|jpg|png)$/.test(f) ? 'public, max-age=604800' : 'public, max-age=3600');
+  } catch (e) {
+    console.error(req.method, p, e.message);
+    if (!res.headersSent) json(res, e.message === 'too large' ? 413 : 400, { error: e.message === 'too large' ? '파일이 너무 큽니다.' : '요청을 처리하지 못했습니다.' });
+  }
+});
+
+process.on('SIGTERM', () => { try { flush(); } catch (e) {} process.exit(0); });
+server.listen(PORT, () => console.log(`CAR114 서버 시작: 포트 ${PORT}, 데이터 ${DATA_DIR}`));
