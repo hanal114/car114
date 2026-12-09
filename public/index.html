@@ -5153,25 +5153,49 @@ return {install,close,dismiss};
 })();
 
 </script><script>
-/* 뒤로 가기: 휴대폰·브라우저의 뒤로 버튼을 누르면 사이트가 닫히지 않고 이전 화면으로 */
+/* 뒤로 가기: 휴대폰·브라우저의 뒤로 버튼을 누르면 사이트가 닫히지 않고 지나온 화면을 차례대로 */
 (function(){
  var orig=window.show;if(typeof orig!=='function')return;
- var cur=null,popping=false;
- function isPage(id){var e=document.getElementById(id);return !!(e&&e.classList.contains('page'))}
+ var cur=null,step='',popping=false;
+ function g(id){return document.getElementById(id)}
+ function isPage(id){var e=g(id);return !!(e&&e.classList.contains('page'))}
  function visible(){var p=document.querySelector('.page:not(.hidden)');return p?p.id:'home'}
- cur=visible();
- try{history.replaceState({c114:cur},'','#'+cur)}catch(e){}
+ function push(id,st){if(popping)return;try{history.pushState({c114:id,step:st||''},'','#'+id)}catch(e){}}
+ function replace(id,st){try{history.replaceState({c114:id,step:st||''},'','#'+id)}catch(e){}}
+ cur=visible();replace(cur,'');
+ /* 화면(페이지) 이동 */
  window.show=function(id){
-  if(isPage(id)&&!popping&&id!==cur){try{history.pushState({c114:id},'','#'+id)}catch(e){}}
+  if(isPage(id)&&id!==cur){push(id,'');step=''}
   var r=orig.apply(this,arguments);
-  if(isPage(id))cur=id;
+  if(isPage(id)){cur=id;replace(id,step)}
   return r};
  try{show=window.show}catch(e){}
+ /* 고장 체크 안의 단계: 분야 고르기 → 상세 증상 → 결과 */
+ if(typeof window.chooseCategory==='function'){var _cc=window.chooseCategory;
+  window.chooseCategory=function(){var before=cur;var was=popping;popping=true;var r;try{r=_cc.apply(this,arguments)}finally{popping=was}
+   cur='diagnosis';
+   if(!popping){if(before!=='diagnosis'||step!=='detail')push('diagnosis','detail');else replace('diagnosis','detail')}
+   step='detail';return r};
+  try{chooseCategory=window.chooseCategory}catch(e){}}
+ if(typeof window.renderResult==='function'){var _rr=window.renderResult;
+  window.renderResult=function(){var r=_rr.apply(this,arguments);
+   if(!popping&&step!=='result'){push(visible(),'result')}
+   step='result';return r};
+  try{renderResult=window.renderResult}catch(e){}}
+ function hideResult(){var r=g('result');if(r)r.classList.add('hidden')}
  window.addEventListener('popstate',function(ev){
-  var id=(ev.state&&ev.state.c114)||(location.hash||'').slice(1)||'home';
-  if(!isPage(id))id='home';
-  if(id===cur)return;
-  popping=true;try{window.show(id)}finally{popping=false}
+  var s=ev.state||{};var id=s.c114||(location.hash||'').slice(1)||'home';var st=s.step||'';
+  if(!isPage(id)){id='home';st=''}
+  popping=true;
+  try{
+   if(id!==cur){window.show(id)}
+   if(id==='diagnosis'){
+    if(st==='detail'){hideResult();if(typeof selectedCategory!=='undefined'&&selectedCategory!=null)window.chooseCategory(selectedCategory)}
+    else if(st===''){if(typeof categoryBack==='function'&&typeof mode!=='undefined'&&mode==='category')categoryBack();else hideResult()}
+    else if(st==='result'){if(typeof lastDiagnosis!=='undefined'&&lastDiagnosis)window.renderResult(lastDiagnosis)}
+   }else if(st===''){hideResult()}
+   step=st;cur=id;window.scrollTo(0,0);
+  }finally{popping=false}
  });
 })();
 
