@@ -5152,4 +5152,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 return {install,close,dismiss};
 })();
 
+</script><script>
+/* 뒤로 가기: 휴대폰·브라우저의 뒤로 버튼을 누르면 사이트가 닫히지 않고 이전 화면으로 */
+(function(){
+ var orig=window.show;if(typeof orig!=='function')return;
+ var cur=null,popping=false;
+ function isPage(id){var e=document.getElementById(id);return !!(e&&e.classList.contains('page'))}
+ function visible(){var p=document.querySelector('.page:not(.hidden)');return p?p.id:'home'}
+ cur=visible();
+ try{history.replaceState({c114:cur},'','#'+cur)}catch(e){}
+ window.show=function(id){
+  if(isPage(id)&&!popping&&id!==cur){try{history.pushState({c114:id},'','#'+id)}catch(e){}}
+  var r=orig.apply(this,arguments);
+  if(isPage(id))cur=id;
+  return r};
+ try{show=window.show}catch(e){}
+ window.addEventListener('popstate',function(ev){
+  var id=(ev.state&&ev.state.c114)||(location.hash||'').slice(1)||'home';
+  if(!isPage(id))id='home';
+  if(id===cur)return;
+  popping=true;try{window.show(id)}finally{popping=false}
+ });
+})();
+
 </script></body></html>
