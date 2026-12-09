@@ -76,8 +76,9 @@ function setAdmin(res, on) {
 const PREVIEW_PW = process.env.PREVIEW_PASSWORD || '';
 function previewOk(req) { if (!PREVIEW_PW) return true; if (isAdmin(req)) return true; const v = unsign(cookies(req).c114pv); return !!v && v.startsWith('pv|') && Number(v.split('|')[1]) > Date.now(); }
 function previewPage(res, msg) {
+  const OG_BASE = (process.env.SITE_URL || '').replace(/\/$/, '');
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...SEC_HEADERS });
-  res.end(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>반값차수리 CAR114 · 서비스 준비중</title><link rel="icon" href="/icons/favicon-32.png"><style>
+  res.end(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>셀프진단하고 반값차수리.CAR114</title><meta name="description" content="증상만 고르면 고장 부위를 알려드려요. 차 몰라도 괜찮아요, 반값으로 수리하세요."><meta property="og:type" content="website"><meta property="og:site_name" content="반값차수리 CAR114"><meta property="og:title" content="셀프진단하고 반값차수리.CAR114"><meta property="og:description" content="증상만 고르면 고장 부위를 알려드려요. 차 몰라도 괜찮아요, 반값으로 수리하세요."><meta property="og:image" content="${OG_BASE}/icons/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="${OG_BASE}/"><link rel="icon" href="/icons/favicon-32.png"><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#0f1a2e,#1b2a48);color:#fff;word-break:keep-all}
 .card{width:100%;max-width:380px;text-align:center}.logo{width:76px;height:76px;border-radius:20px;margin:0 auto 18px;display:block;box-shadow:0 10px 30px #0006}
 h1{font-size:26px;margin:0 0 8px}p{margin:0 0 26px;color:#c9d2e3;line-height:1.6;font-size:15.5px}
