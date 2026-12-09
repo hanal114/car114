@@ -20,6 +20,8 @@ services:
         generateValue: true
       - key: ADMIN_PASSWORD    # 관리자 첫 로그인 비밀번호 (로그인 후 관리자 화면에서 바꿀 수 있음)
         sync: false
+      - key: PREVIEW_PASSWORD  # 값이 있으면 '서비스 준비중' 잠금. 정식 오픈 때 지우면 누구나 접속
+        sync: false
       - key: SITE_URL          # 도메인 연결 후 https://도메인 으로 입력
         sync: false
     disk:

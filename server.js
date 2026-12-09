@@ -71,6 +71,26 @@ function setAdmin(res, on) {
   res.setHeader('Set-Cookie', `c114adm=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${on ? 7 * 86400 : 0}${SECURE}`);
 }
 
+
+// ── 오픈 전 잠금: PREVIEW_PASSWORD 가 있으면 비밀번호를 아는 관계자만 볼 수 있습니다 ──
+const PREVIEW_PW = process.env.PREVIEW_PASSWORD || '';
+function previewOk(req) { if (!PREVIEW_PW) return true; if (isAdmin(req)) return true; const v = unsign(cookies(req).c114pv); return !!v && v.startsWith('pv|') && Number(v.split('|')[1]) > Date.now(); }
+function previewPage(res, msg) {
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...SEC_HEADERS });
+  res.end(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>반값차수리 CAR114 · 서비스 준비중</title><link rel="icon" href="/icons/favicon-32.png"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#0f1a2e,#1b2a48);color:#fff;word-break:keep-all}
+.card{width:100%;max-width:380px;text-align:center}.logo{width:76px;height:76px;border-radius:20px;margin:0 auto 18px;display:block;box-shadow:0 10px 30px #0006}
+h1{font-size:26px;margin:0 0 8px}p{margin:0 0 26px;color:#c9d2e3;line-height:1.6;font-size:15.5px}
+form{background:#fff;border-radius:18px;padding:20px;color:#13213a}label{display:block;text-align:left;font-weight:800;font-size:15px;margin-bottom:8px}
+input{width:100%;font-size:24px;letter-spacing:10px;text-align:center;padding:12px;border:1.5px solid #cfd5df;border-radius:12px}
+button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:12px;background:linear-gradient(135deg,#f3dfa6,#c9a45c);color:#1a1a1a;font-size:17px;font-weight:800;cursor:pointer}
+.err{color:#b3261e;font-weight:700;font-size:14px;margin:10px 0 0;min-height:18px}</style></head><body><main class="card">
+<img class="logo" src="/icons/icon-192.png" alt="CAR114">
+<h1>서비스 준비중입니다</h1><p>반값차수리 CAR114가 곧 문을 엽니다.<br>조금만 기다려 주세요.</p>
+<form method="post" action="/__preview"><label for="pw">관계자 비밀번호</label><input id="pw" name="pw" type="password" inputmode="numeric" autocomplete="off" required autofocus><button type="submit">들어가기</button><p class="err" role="alert">${msg || ''}</p></form>
+</main></body></html>`);
+}
+
 // ── 로그인 시도 제한 (IP당 10분에 10번) ──
 const tries = new Map();
 function tooMany(ip) { const now = Date.now(); const t = (tries.get(ip) || []).filter(x => now - x < 600e3); tries.set(ip, t); return t.length >= 10; }
@@ -143,6 +163,21 @@ const server = http.createServer(async (req, res) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   try {
     if (p === '/healthz') return json(res, 200, { ok: true });
+
+    // 오픈 전 잠금
+    if (p === '/__preview' && req.method === 'POST') {
+      if (tooMany(ip)) return previewPage(res, '여러 번 틀렸어요. 10분 뒤 다시 시도해 주세요.');
+      const pw = new URLSearchParams((await body(req, 2048)).toString()).get('pw') || '';
+      if (!PREVIEW_PW || pw !== PREVIEW_PW) { addTry(ip); return previewPage(res, '비밀번호가 맞지 않습니다.'); }
+      res.writeHead(303, { 'Set-Cookie': `c114pv=${encodeURIComponent(sign('pv|' + (Date.now() + 30 * 86400e3)))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${30 * 86400}${SECURE}`, Location: '/' });
+      return res.end();
+    }
+    if (!previewOk(req) && !/^\/(icons\/|favicon)/.test(p)) {
+      if (p === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('User-agent: *\nDisallow: /\n'); }
+      if (p.startsWith('/api/')) return json(res, 403, { error: '서비스 준비중입니다.' });
+      if (p === '/' || p === '/index.html') return previewPage(res, '');
+      res.writeHead(302, { Location: '/' }); return res.end();
+    }
 
     // ── 관리자 로그인 ──
     if (p === '/api/me') return json(res, 200, { admin: isAdmin(req), needSetup: !D.adminPw && !process.env.ADMIN_PASSWORD });
