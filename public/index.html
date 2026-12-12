@@ -2784,6 +2784,7 @@ function checks(name){const q=[],n=name;
  if(/타이어|웅웅|떨림|덜컹/.test(n))q.push(['떨림·소음이 심해 운전하기 불안한가요?',3]);
  if(!q.length)q.push(['운전하기 불안할 정도로 증상이 심한가요?',2]);
  return q.slice(0,3)}
+window.RISK_CHECKS=checks;
 const LV={4:{t:'매우 위험',s:'운행 중단 · 견인',d:'화재·제동 불능·엔진 손상 위험이 있어요. 운전 중이면 안전한 곳에 세우고 시동을 끄세요. 차를 직접 몰거나 일반 탁송을 보내지 말고 견인을 이용하세요.'},
  3:{t:'위험',s:'운행 자제 · 긴급 점검',d:'더 달리면 고장이 커지거나 위험할 수 있어요. 견인을 권하고, 직접 이동한다면 가까운 정비소까지만 천천히 가세요.'},
  2:{t:'주의',s:'안전 확인 후 정비 예약',d:'당장 위험하지는 않지만 미루면 수리비가 커질 수 있어요. 아래 안전 확인에 답하고 정비를 예약하세요.'},
@@ -2794,12 +2795,12 @@ function save(){try{const l=level();sessionStorage.setItem('car114-risk',JSON.st
 function html(){const l=level(),v=LV[l];
  return `<div id="riskBox" class="rk rk-${l}" role="region" aria-label="위험도 판정"><div class="rk-head"><span class="rk-lv">위험도 ${l}단계</span><b>${v.t}</b><span class="rk-s">${v.s}</span></div>
  <p class="rk-d">${v.d}</p>${cur.advice?`<p class="rk-adv">정비 안내: ${esc(cur.advice)}</p>`:''}
- <div class="rk-q"><b>🛡️ 안전 확인</b>${cur.q.map((x,i)=>`<div class="rk-row"><span>${esc(x[0])}</span><span class="rk-btns"><button type="button" class="${cur.a[i]==='y'?'on':''}" onclick="RISK.ans(${i},'y')">예</button><button type="button" class="${cur.a[i]==='n'?'on':''}" onclick="RISK.ans(${i},'n')">아니요</button></span></div>`).join('')}</div>
+ <div class="rk-q"${cur.q.every((x,i)=>cur.hid&&cur.hid[i])?' hidden':''}><b>🛡️ 안전 확인</b>${cur.q.map((x,i)=>cur.hid&&cur.hid[i]?'':`<div class="rk-row"><span>${esc(x[0])}</span><span class="rk-btns"><button type="button" class="${cur.a[i]==='y'?'on':''}" onclick="RISK.ans(${i},'y')">예</button><button type="button" class="${cur.a[i]==='n'?'on':''}" onclick="RISK.ans(${i},'n')">아니요</button></span></div>`).join('')}</div>
  ${l>=3?`<div class="rk-act"><button type="button" class="rk-tow" onclick="RISK.tow()">🚨 견인 요청하기</button><details class="rk-ins"><summary>📞 보험사 긴급출동(견인) 먼저 확인하기</summary><p>가입한 자동차보험에 긴급출동 견인 서비스가 있을 수 있어요. 보험사 앱이나 보험증권의 긴급출동 번호로 부르세요. 고속도로·도로 위라면 비상등을 켜고 차 밖 안전한 곳으로 피하세요.</p></details></div>`:''}
  <p class="rk-recall">리콜 대상일 수도 있어요 → <a href="https://www.car.go.kr" target="_blank" rel="noopener">자동차리콜센터에서 차량번호로 확인</a></p>
  <p class="rk-note">위험도는 선택한 증상과 답으로 나눈 참고 등급이에요. 고장을 확정하지 않아요.</p></div>`}
 function place(){const r=g('result');if(!r||!cur||r.classList.contains('hidden'))return;let b=g('riskBox');const h=html();if(b){if(b.outerHTML!==h)b.outerHTML=h}else r.insertAdjacentHTML('afterbegin',h)}
-function setRisk(o){if(!o||!o.symptom){cur=null;return}cur={name:o.symptom,advice:o.advice||'',base:base(o.symptom,o.risk),q:checks(o.symptom),a:{}};save();place()}
+function setRisk(o){if(!o||!o.symptom){cur=null;return}cur={name:o.symptom,advice:o.advice||'',base:base(o.symptom,o.risk),q:checks(o.symptom),a:{}};if(window.QDUP)cur.q.forEach((x,i)=>{if(QDUP.restated(cur.name,x[0])){cur.a[i]='y';(cur.hid=cur.hid||{})[i]=1}});save();place()}
 if(typeof renderResult==='function'){const _rr=renderResult;renderResult=function(o){const r=_rr.apply(this,arguments);try{setRisk(o)}catch(e){}return r}}
 const res=g('result');if(res)new MutationObserver(()=>{if(cur&&!g('riskBox'))place()}).observe(res,{childList:true});
 /* 견인 요청 → 탁송·대리운전 화면에서 견인으로 접수 */
@@ -3497,7 +3498,7 @@ function order(names){
  const out=[],per=names.map(n=>explanationFor(n,lastDiagnosis));
  const max=Math.max(0,...per.map(e=>e.symptoms.length));
  for(let j=0;j<max;j++)names.forEach((n,i)=>{const e=per[i];if(e.symptoms[j]&&!/등록되지 않았습니다/.test(e.symptoms[j]))out.push({i,j,q:e.symptoms[j],tip:(e.tips||[])[j]||''})});
- const seen={};out.forEach(o=>{const k=String(o.q).replace(/\s+/g,'');if(seen[k])o.dup=true;else seen[k]=1});
+ const seen={};const QD=window.QDUP,sym=(typeof lastDiagnosis!=='undefined'&&lastDiagnosis&&lastDiagnosis.symptom)||'',saf=(QD&&window.RISK_CHECKS?RISK_CHECKS(sym).map(x=>x[0]).filter(t=>!QD.restated(sym,t)):[]),kept=[];out.forEach(o=>{const k=String(o.q).replace(/\s+/g,'');if(seen[k]){o.dup=true;return}seen[k]=1;if(QD){if(QD.restated(sym,o.q)){o.dup=true;o.auto='y';return}if(saf.some(t=>QD.same(t,o.q))){o.dup=true;return}const tw=kept.find(x=>QD.same(x.q,o.q));if(tw){o.dup=true;o.twin=tw.i+'_'+tw.j;return}}kept.push(o)});
  return out;
 }
 const VIS=()=>QORDER.filter(o=>!o.dup);
@@ -3513,7 +3514,7 @@ function answered(){return VIS().filter(o=>QA[o.i+'_'+o.j]).length}
 function scores(){
  return comparisonNames.map((n,i)=>{
   const qs=QORDER.filter(o=>o.i===i);
-  const y=qs.filter(o=>QA[i+'_'+o.j]==='y'),no=qs.filter(o=>QA[i+'_'+o.j]==='n');
+  const av=o=>QA[i+'_'+o.j]||(o.twin&&QA[o.twin])||o.auto;const y=qs.filter(o=>av(o)==='y'),no=qs.filter(o=>av(o)==='n');
   return {i,name:n,y,no,total:qs.length,e:explanationFor(n,lastDiagnosis)};
  }).sort((a,b)=>b.y.length-a.y.length||a.no.length-b.no.length);
 }
@@ -3715,7 +3716,7 @@ function reset(mode){S.mode=mode||'cat';S.vi=0;S.ans={};S.tried=[];S.final=null}
 // 비슷한 문장 판별(2글자 조각 겹침)
 function sh(s){s=String(s).replace(/[\s"'“”‘’.,?!·()~\-]/g,'').replace(/(나요|어요|아요|해요|려요|에요|예요|요)$/,'');const o=new Set();for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));return o}
 function similar(a,b){const A=sh(a),B=sh(b);if(!A.size||!B.size)return false;let c=0;A.forEach(x=>{if(B.has(x))c++});return c/Math.min(A.size,B.size)>=0.7}
-function dedupe(list,asked){return list.filter(q=>!asked.some(a=>similar(q[0],a)))}
+function dedupe(list,asked){const QD=window.QDUP,sym=(typeof lastDiagnosis!=='undefined'&&lastDiagnosis&&lastDiagnosis.symptom)||'',ext=asked.concat(window.RISK_CHECKS?RISK_CHECKS(sym).map(x=>x[0]):[]);return list.filter(q=>!ext.some(a=>similar(q[0],a)||(QD&&QD.same(a,q[0])))&&!(QD&&QD.restated(sym,q[0])))}
 function grade(vy,vn){if(vy+vn===0)return '판정 보류';const A=vy/(vy+vn);if(A>=2/3&&vy>=2)return '검증됨';if(A>=1/3)return '부분 검증';return '불일치'}
 const GCLS={'검증됨':'ok','부분 검증':'part','불일치':'bad','판정 보류':'hold','해당 없음':'hold'};
 const VAL={y:'예',n:'아니요',u:'모름'};
@@ -5158,6 +5159,69 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 return {install,close,dismiss};
+})();
+
+</script><script>
+/* 검증 절차 중복 정리: 같은 뜻의 질문은 한 번만 묻고, 고른 증상을 그대로 다시 묻는 질문은 빼고 '예'로 처리 */
+window.QDUP=(function(){
+ var N=function(s){return String(s||'').replace(/[\s"'“”‘’.,?!·()~\-:]/g,'')};
+ var SAME=[
+  ['브레이크를 안 밟아도 차가 끌리는 느낌이 드나요?','브레이크를 안 밟아도 차가 무겁게 끌리는 느낌이 드나요?'],
+  ['계기판에 빨간 느낌표(브레이크) 경고등이 켜졌나요?','계기판에 빨간 브레이크 경고등이 켜졌나요?','빨간 브레이크 경고등이 함께 켜졌나요?'],
+  ['한쪽 바퀴만 유난히 뜨겁나요?','운전 후 한쪽 바퀴만 유난히 뜨겁거나 타는 냄새가 나나요?'],
+  ['변속 관련 경고 메시지가 떴나요?','변속 관련 경고 메시지가 다시 나타나나요?'],
+  ['노란 엔진 경고등이 켜졌나요?','노란 엔진 경고등이 켜진 적이 있나요?'],
+  ['바퀴 안쪽이나 바닥에 맑은 노란빛 기름이 묻어 있나요?','바퀴 안쪽이나 바닥에 맑은 노란빛 기름 자국이 있나요?'],
+  ['여러 전기 장치가 가끔 동시에 이상해지나요?','여러 전기 장치가 동시에 약해지나요?'],
+  ['기어가 바뀔 때 "쿵" 충격이 있나요?','출발하거나 기어를 바꿀 때 "쿵" 하는 충격이 있나요?'],
+  ['브레이크 페달이 평소보다 푹 깊이 들어가나요?','브레이크 페달이 푹 꺼지듯 깊이 들어가나요?','페달이 평소보다 깊이 들어가거나 딱딱한가요?'],
+  ['시속 80~110km 같은 특정 속도에서만 핸들이 떨리나요?','특정 속도에서 핸들이나 차가 떨리나요?'],
+  ['시동이 잘 안 걸리거나 걸렸다 꺼지나요?','시동이 걸렸다가 금방 꺼지거나 잘 안 걸리나요?'],
+  ['ABS 경고등과 함께 다른 경고등(미끄럼 방지 등)도 켜졌나요?','ABS 경고등과 함께 미끄럼 방지(VDC) 경고등도 켜지나요?'],
+  ['밤에 전조등이 밝아졌다 어두워졌다 하나요?','시동이 걸린 상태에서 전조등이 엔진 속도에 따라 밝아졌다 어두워지나요?'],
+  ['핸들이 가벼웠다 무거웠다 왔다 갔다 하나요?','핸들이 가벼웠다 무거웠다 들쭉날쭉한가요?'],
+  ['오일 교환 주기 사이에 오일이 눈에 띄게 줄어드나요?','오일 교환 주기 사이에 오일을 보충한 적이 있나요?'],
+  ['계기판 온도 바늘이 H 쪽으로 올라가거나 온도 경고등이 켜졌나요?','계기판 온도 바늘이 평소보다 높이 올라가나요?','계기판 온도 바늘이 빨간 쪽(H)에 가깝거나 온도 경고가 떴나요?'],
+  ['연비가 예전보다 나빠졌나요?','연비가 10% 이상 나빠졌나요?'],
+  ['엔진을 켜 둔 뒤 냄새가 더 심해지나요?','냄새가 시동을 켰을 때 더 심해지나요?'],
+  ['서 있을 때 엔진이 "툭툭" 불규칙하게 떨리나요?','서 있을 때 엔진 소리가 고르지 않고 "툭툭" 떨리나요?'],
+  ['시동 걸 때 "위잉" 헛도는 소리만 나고 엔진이 안 걸리나요?','시동 모터가 헛도는 듯 "위잉" 소리만 나나요?'],
+  ['시동을 거는 순간에만 "끼이익·갈갈" 쇠 긁는 소리가 나나요?','시동 거는 순간 "가가각" 톱니 갈리는 소리가 나나요?'],
+  ['달릴 때는 시원한데 서 있으면 미지근해지나요?','고속도로에서는 시원하다가 막히면 미지근해지나요?'],
+  ['변속기오일을 8만km 넘게 교환하지 않았나요?','변속기오일을 교환한 지 오래됐나요?'],
+  ['주유소에서 공기압을 맞춘 뒤 쏠림이 줄었나요?','공기압을 맞춘 직후에는 쏠림이 사라지나요?'],
+  ['특정 단계(예: 1~2단)에서만 바람이 안 나오나요?','바람이 최고 단에서만 나오고 낮은 단에서는 안 나오나요?'],
+  ['서로 관계없는 경고등 여러 개가 함께 켜지나요?','경고등 여러 개가 동시에 켜졌나요?']
+ ];
+ var RESTATE={
+  '휘발유·경유 냄새':['차 주변에서 휘발유·경유 냄새가 나나요?'],
+  '달콤한 냄새':['차 안이나 차 주변에서 달콤한 냄새가 나나요?'],
+  '노란 엔진 경고등':['노란 엔진 경고등이 켜졌나요?','노란 엔진 경고등이 켜진 적이 있나요?'],
+  '바닥에 검거나 갈색 기름':['바닥에 검거나 갈색의 끈적한 기름이 떨어져 있나요?'],
+  '브레이크 밟을 때 끼익':['브레이크를 밟을 때 "끼익" 높은 소리가 나나요?'],
+  '브레이크 밟을 때 끼익 소리':['브레이크를 밟을 때 "끼익" 높은 소리가 나나요?'],
+  '바람이 거의 안 나옴':['바람 세기를 올려도 바람이 거의 안 나오나요?'],
+  '브레이크 페달이 푹 들어감':['브레이크 페달이 푹 꺼지듯 깊이 들어가나요?','브레이크 페달이 평소보다 푹 깊이 들어가나요?','페달이 평소보다 깊이 들어가거나 딱딱한가요?'],
+  '브레이크를 밟을 때 핸들 떨림':['브레이크를 밟을 때만 핸들이 "덜덜" 떨리나요?'],
+  '브레이크를 밟을 때 심한 떨림':['브레이크를 밟을 때만 차나 핸들이 떨리나요?'],
+  '브레이크를 밟을 때 한쪽으로 쏠림':['브레이크를 밟으면 차가 한쪽으로 끌려가나요?'],
+  '핸들이 갑자기 무거움':['갑자기 핸들이 확 무거워졌나요?'],
+  '속도가 높을수록 웅웅':['속도가 빨라질수록 "웅웅·우웅" 소리가 커지나요?'],
+  '경고등 여러 개 동시 점등':['경고등 여러 개가 동시에 켜졌나요?','서로 관계없는 경고등 여러 개가 함께 켜지나요?'],
+  '빨간 브레이크 경고등이 계속 켜짐':['빨간 브레이크 경고등이 함께 켜졌나요?','계기판에 빨간 브레이크 경고등이 켜졌나요?','계기판에 빨간 느낌표(브레이크) 경고등이 켜졌나요?'],
+  '냉각수 온도 경고':['계기판 온도 바늘이 빨간 쪽(H)에 가깝거나 온도 경고가 떴나요?','계기판 온도 바늘이 H 쪽으로 올라가거나 온도 경고등이 켜졌나요?','계기판 온도 바늘이 평소보다 높이 올라가나요?'],
+  '배터리 충전 경고':['빨간 배터리 모양 경고등이 달리는 중에 켜지나요?'],
+  '시동 시 쇠 긁는 소리':['시동을 거는 순간에만 "끼이익·갈갈" 쇠 긁는 소리가 나나요?'],
+  '푸른 연기가 나옴':['배기구에서 푸르스름한 연기가 나오나요?'],
+  '핸들이 한쪽으로 쏠림':['곧은 길에서 핸들을 살짝 놓으면 차가 한쪽으로 흘러가나요?'],
+  '에어컨 켜면 소음':['에어컨을 켜면 보닛에서 "드르륵·윙" 소리가 나나요?']
+ };
+ var G={};SAME.forEach(function(grp,k){grp.forEach(function(q){G[N(q)]=k})});
+ var R={};Object.keys(RESTATE).forEach(function(s){R[N(s)]=RESTATE[s].map(N)});
+ return {
+  same:function(a,b){var x=G[N(a)],y=G[N(b)];return x!==undefined&&x===y},
+  restated:function(sym,q){var l=R[N(sym)];return !!(l&&l.indexOf(N(q))>=0)}
+ };
 })();
 
 </script><script>
