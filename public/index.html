@@ -5230,7 +5230,7 @@ window.QDUP=(function(){
  function g(id){return document.getElementById(id)}
  function run(){
   var cs=g('categorySelect');
-  if(cs&&!g('catLead')){var h=cs.querySelector('h2');if(h){h.insertAdjacentHTML('afterend','<p id="catLead" class="cat-lead">여성 운전자, 초보 운전자도 이상 증상<br>스스로 확인하고 바가지 안 쓰는 수리비 견적 가능.<br><b>AS기간 끝난 수입차도 수리비 걱정 끝.</b></p>')}}
+  if(cs&&!g('catLead')){var h=cs.querySelector('h2');if(h){h.insertAdjacentHTML('afterend','<p id="catLead" class="cat-lead">여성 운전자, 초보 운전자도 이상 증상을<br>스스로 확인하고 바가지 안 쓰는 수리비 견적 가능.<br><b>AS기간 끝난 수입차도 수리비 걱정 끝.</b></p>')}}
   var cl=g('catLead'),h2=cs&&cs.querySelector('h2');if(cl&&h2&&h2.nextElementSibling!==cl)h2.insertAdjacentElement('afterend',cl);
   var oc=g('otherSvcCard'),hd=g('homeDiag');
   if(oc&&hd){var sec=hd.closest('.section');if(sec&&sec.nextElementSibling!==oc)sec.insertAdjacentElement('afterend',oc)}
