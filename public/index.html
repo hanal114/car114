@@ -1076,6 +1076,10 @@ input.jn-focus{outline:3px solid #c9a45c;box-shadow:0 0 0 6px #c9a45c33;transiti
 #c114Soon span{font-size:14.5px;color:#c9d2e3}
 #dispatchFab{display:none!important}
 #c114Notice .nt-date{margin:14px 0 0;font-size:16.5px;font-weight:800;color:#f3d98f}
+.why-half{margin:18px 0 4px;padding:20px 18px;border-radius:16px;background:linear-gradient(160deg,#13213a,#1d2f52);color:#fff;word-break:keep-all;box-shadow:0 10px 24px rgba(19,33,58,.18)}
+.why-half h3{margin:0 0 10px;font-size:clamp(23px,6.4vw,30px);font-weight:900;color:#f3d98f;line-height:1.3;letter-spacing:-.5px}
+.why-half p{margin:0;font-size:16.5px;line-height:1.7;color:#e3e8f2}
+.why-half p b{color:#fff}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5279,6 +5283,7 @@ window.QDUP=(function(){
   if(cs&&!g('catLead')){var h=cs.querySelector('h2');if(h){h.insertAdjacentHTML('afterend','<p id="catLead" class="cat-lead">여성 운전자, 초보 운전자도 이상 증상을<br>스스로 확인하고 바가지 안 쓰는 수리비 견적 가능.<br><b>AS기간 끝난 수입차도 수리비 걱정 끝.</b></p>')}}
   var cl=g('catLead'),h2=cs&&cs.querySelector('h2');if(cl&&h2&&h2.nextElementSibling!==cl)h2.insertAdjacentElement('afterend',cl);
   var gr=g('categoryGrid');if(gr){var cp=g('catPick');if(!cp){gr.insertAdjacentHTML('beforebegin','<p id="catPick" class="cat-pick">👇 이상 증상을 다음 카테고리 중 선택하세요</p>');}else if(cp.nextElementSibling!==gr){gr.insertAdjacentElement('beforebegin',cp)}}
+  if(gr){var why=g('whyHalf');if(!why){gr.insertAdjacentHTML('afterend','<div id="whyHalf" class="why-half"><h3>💡 반값차수리가 가능한 이유</h3><p>소비자 가격과 업자 가격의 <b>2중 가격제</b>를 활용해 <b>CAR114 회원에게 업자 가격</b> 제공 가능한 업체들을 연결합니다.</p></div>')}else if(why.previousElementSibling!==gr){gr.insertAdjacentElement('afterend',why)}}
   var oc=g('otherSvcCard'),hd=g('homeDiag');
   if(oc&&hd){var sec=hd.closest('.section');if(sec&&sec.nextElementSibling!==oc)sec.insertAdjacentElement('afterend',oc)}
  }
