@@ -164,6 +164,7 @@ const server = http.createServer(async (req, res) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   try {
     if (p === '/healthz') return json(res, 200, { ok: true });
+    if (p === '/admin' || p === '/admin/') { res.writeHead(302, { Location: '/#admin' }); return res.end(); }
 
     // 오픈 전 잠금
     if (p === '/__preview' && req.method === 'POST') {
