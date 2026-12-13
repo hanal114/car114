@@ -1058,6 +1058,23 @@ input.jn-focus{outline:3px solid #c9a45c;box-shadow:0 0 0 6px #c9a45c33;transiti
 .vid-play{position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;border:2px solid #f3e2b5cc;background:#0b1220b3;color:#f3e2b5;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 0 5px;box-shadow:0 8px 24px #0008;z-index:2}
 .vid-play[hidden]{display:none}
 .vid-play:active{transform:scale(.95)}
+/* 운영 안내 팝업 */
+#c114Notice{position:fixed;inset:0;z-index:99990;background:rgba(8,12,24,.78);display:flex;align-items:center;justify-content:center;padding:20px;animation:ntIn .25s ease}
+@keyframes ntIn{from{opacity:0}to{opacity:1}}
+#c114Notice .nt-card{width:100%;max-width:380px;background:linear-gradient(165deg,#13213a,#0b1426);border:3px solid #c9a45c;border-radius:24px;padding:26px 22px 20px;text-align:center;color:#fff;box-shadow:0 0 0 6px rgba(201,164,92,.18),0 24px 60px rgba(0,0,0,.6);animation:ntPop .35s cubic-bezier(.2,1.4,.4,1);word-break:keep-all}
+@keyframes ntPop{from{transform:scale(.85)}to{transform:scale(1)}}
+#c114Notice .nt-badge{display:inline-block;background:#c9a45c;color:#13213a;font-weight:900;font-size:15px;padding:7px 14px;border-radius:999px;margin-bottom:14px}
+#c114Notice h2{margin:0 0 12px;font-size:23px;line-height:1.5;color:#fff;font-weight:800}
+#c114Notice h2 em{font-style:normal;color:#f3d98f;font-size:26px;font-weight:900}
+#c114Notice p{margin:0 0 18px;color:#c9d2e3;font-size:15px;line-height:1.6}
+#c114Notice .nt-go{width:100%;min-height:56px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3dfa6,#c9a45c);color:#13213a;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #8a6a2c}
+#c114Notice .nt-close{margin-top:12px;background:none;border:0;color:#aeb8cc;font-size:15px;padding:8px 16px;cursor:pointer;text-decoration:underline}
+/* 준비중 알림 */
+#c114Soon{position:fixed;left:50%;top:50%;z-index:99995;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;background:#13213a;color:#fff;border:2px solid #c9a45c;border-radius:18px;padding:18px 22px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:opacity .18s,transform .18s;min-width:250px}
+#c114Soon.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#c114Soon b{display:block;font-size:21px;color:#f3d98f;margin-bottom:6px}
+#c114Soon span{font-size:14.5px;color:#c9d2e3}
+#dispatchFab{display:none!important}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5265,6 +5282,44 @@ window.QDUP=(function(){
   if(oc&&hd){var sec=hd.closest('.section');if(sec&&sec.nextElementSibling!==oc)sec.insertAdjacentElement('afterend',oc)}
  }
  run();setTimeout(run,600);setTimeout(run,2000);
+})();
+
+</script><script>
+/* 운영 범위 제한: 시스템이 갖춰질 때까지 무료 셀프진단만 운영. 다른 카드는 '준비중입니다'
+   다시 모두 열려면 아래 LIMITED 를 false 로 바꾸면 됩니다. */
+(function(){
+ var LIMITED=true;if(!LIMITED)return;
+ function g(id){return document.getElementById(id)}
+ function diagSec(){var h=g('homeDiag')||g('categorySelect');return h?h.closest('.section'):null}
+ var OK_ZONES=function(el){var d=diagSec();return (d&&d.contains(el))||(g('carVideos')&&g('carVideos').contains(el))};
+ var NAV_SEL='[onclick*="consultFromDiagnosis"],.sv-go,[onclick*="MEM.saveResult"],[onclick*="RISK.tow"],[onclick*="show("],[onclick*="JOIN."],[onclick*="SALES."],[data-page]';
+ var CLICK_SEL='a,button,[onclick],[role="button"],input,select,textarea,label,summary,.card,[data-cat]';
+ /* 준비중 안내 */
+ function soon(){var t=g('c114Soon');if(!t){t=document.createElement('div');t.id='c114Soon';t.setAttribute('role','alert');t.innerHTML='<b>🚧 준비중입니다</b><span>지금은 무료 셀프진단만 이용할 수 있어요.</span>';document.body.appendChild(t)}
+  t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1800)}
+ window.C114_SOON=soon;
+ document.addEventListener('click',function(e){
+  var el=e.target.closest&&e.target.closest(CLICK_SEL);if(!el)return;
+  if(el.closest('#c114Notice,#c114Soon,#c114Login,#admin,.staff-menu,#staffBtn'))return;
+  var home=g('home'),inHome=home&&home.contains(el);
+  var block=false;
+  if(inHome){block=!OK_ZONES(el)||!!el.closest(NAV_SEL)}
+  else if(el.closest('footer,#dispatchFab,.pwa-bar,#pwaBar')){block=!(el.tagName==='A'&&/^https?:/.test(el.getAttribute('href')||'')&&!/car114/.test(el.getAttribute('href')))}
+  if(block){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();soon()}
+ },true);
+ /* 첫 화면 안내 팝업 (들어올 때마다 한 번) */
+ function notice(){if(g('c114Notice'))return;var seen=false;try{seen=sessionStorage.getItem('c114-notice')==='1'}catch(e){}if(seen)return;
+  var m=document.createElement('div');m.id='c114Notice';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','c114NoticeT');
+  m.innerHTML='<div class="nt-card"><div class="nt-badge">📢 운영 안내</div><h2 id="c114NoticeT">시스템이 모두 갖추어질 때까지<br><em>당분간 무료 셀프진단서비스만</em><br>운영합니다</h2><p>차에 이상한 증상이 있으면 지금 바로 무료로 확인해 보세요.</p><button type="button" class="nt-go">🔍 무료 셀프진단 시작하기</button><button type="button" class="nt-close">닫기</button></div>';
+  document.body.appendChild(m);document.documentElement.style.overflow='hidden';
+  function close(go){m.remove();document.documentElement.style.overflow='';try{sessionStorage.setItem('c114-notice','1')}catch(e){}
+   if(go){var t=g('catPick')||g('categoryGrid');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}}
+  m.querySelector('.nt-go').onclick=function(){close(true)};m.querySelector('.nt-close').onclick=function(){close(false)};
+  m.addEventListener('click',function(e){if(e.target===m)close(false)});
+  setTimeout(function(){m.querySelector('.nt-go').focus()},50)}
+ function hideExtras(){var f=g('dispatchFab');if(f)f.style.display='none'}
+ if(location.hash.indexOf('admin')<0)setTimeout(notice,400);
+ hideExtras();setInterval(hideExtras,1500);
 })();
 
 </script><script>
