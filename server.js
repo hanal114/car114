@@ -59,6 +59,9 @@ function adminPwOk(pw) {
   return !!process.env.ADMIN_PASSWORD && pw === process.env.ADMIN_PASSWORD;
 }
 
+// 서버 설정(ADMIN_PASSWORD_SET)에 값이 있으면 시작할 때 관리자 비밀번호를 그 값으로 바꿉니다
+if (process.env.ADMIN_PASSWORD_SET && !(D.adminPw && checkPw(process.env.ADMIN_PASSWORD_SET, D.adminPw))) { D.adminPw = hashPw(process.env.ADMIN_PASSWORD_SET); flush(); console.log('관리자 비밀번호를 서버 설정값으로 바꿨습니다'); }
+
 // ── 서명 쿠키 ──
 const SECRET = process.env.SESSION_SECRET || D.secret;
 const sign = v => v + '.' + crypto.createHmac('sha256', SECRET).update(v).digest('base64url');
