@@ -1082,6 +1082,14 @@ input.jn-focus{outline:3px solid #c9a45c;box-shadow:0 0 0 6px #c9a45c33;transiti
 .why-half p b{color:#fff}
 #c114Exit{position:fixed;left:50%;bottom:90px;z-index:99996;transform:translateX(-50%);background:rgba(19,33,58,.95);color:#fff;font-size:15px;font-weight:700;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 #c114Exit.on{opacity:1}
+.ag-promo{display:block;text-decoration:none!important;background:linear-gradient(150deg,#0e6a4b,#12805c 55%,#0b4f39);color:#fff!important;border-radius:22px;padding:22px 20px;box-shadow:0 12px 26px rgba(18,128,92,.28);word-break:keep-all;position:relative;overflow:hidden}
+.ag-promo:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.ag-promo .ag-tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);font-size:13.5px;font-weight:800;padding:5px 11px;border-radius:999px;margin-bottom:10px}
+.ag-promo .ag-h{display:block;font-size:clamp(22px,6.2vw,28px);font-weight:900;line-height:1.3;color:#fff}
+.ag-promo .ag-s{display:block;margin-top:6px;font-size:17px;font-weight:700;color:#d9f2e7}
+.ag-promo .ag-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.ag-promo .ag-brand{font-size:20px;font-weight:900;color:#ffe08a;letter-spacing:-.3px}
+.ag-promo .ag-go{background:#fff;color:#0b4f39;font-weight:900;font-size:15px;padding:11px 15px;border-radius:12px}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5286,6 +5294,7 @@ window.QDUP=(function(){
   var cl=g('catLead'),h2=cs&&cs.querySelector('h2');if(cl&&h2&&h2.nextElementSibling!==cl)h2.insertAdjacentElement('afterend',cl);
   var gr=g('categoryGrid');if(gr){var cp=g('catPick');if(!cp){gr.insertAdjacentHTML('beforebegin','<p id="catPick" class="cat-pick">👇 이상 증상을 다음 카테고리 중 선택하세요</p>');}else if(cp.nextElementSibling!==gr){gr.insertAdjacentElement('beforebegin',cp)}}
   if(gr){var why=g('whyHalf');if(!why){gr.insertAdjacentHTML('afterend','<div id="whyHalf" class="why-half"><h3>💡 반값차수리가 가능한 이유</h3><p>소비자 가격과 업자 가격의 <b>2중 가격제</b>를 활용해 <b>CAR114 회원에게 업자 가격</b> 제공 가능한 업체들을 연결합니다.</p></div>')}else if(why.previousElementSibling!==gr){gr.insertAdjacentElement('afterend',why)}}
+  var mh=g('memHealth');if(mh){var ag=g('agPromo');if(!ag){mh.insertAdjacentHTML('afterend','<a id="agPromo" class="section ag-promo" href="https://autoguide.co.kr" target="_blank" rel="noopener"><span class="ag-tag">🚢 중고차 수출</span><b class="ag-h">바이어가 매입가격 오픈!</b><span class="ag-s">진짜 직거래 중고차 수출</span><span class="ag-row"><span class="ag-brand">오토가이드</span><span class="ag-go">autoguide.co.kr 바로가기 ↗</span></span></a>')}else if(mh.nextElementSibling!==ag){mh.insertAdjacentElement('afterend',ag)}}
   var oc=g('otherSvcCard'),hd=g('homeDiag');
   if(oc&&hd){var sec=hd.closest('.section');if(sec&&sec.nextElementSibling!==oc)sec.insertAdjacentElement('afterend',oc)}
  }
@@ -5300,7 +5309,7 @@ window.QDUP=(function(){
  var LIMITED=true;if(!LIMITED)return;
  function g(id){return document.getElementById(id)}
  function diagSec(){var h=g('homeDiag')||g('categorySelect');return h?h.closest('.section'):null}
- var OK_ZONES=function(el){var d=diagSec();return (d&&d.contains(el))||(g('carVideos')&&g('carVideos').contains(el))};
+ var OK_ZONES=function(el){var d=diagSec();return (d&&d.contains(el))||(g('carVideos')&&g('carVideos').contains(el))||(g('agPromo')&&g('agPromo').contains(el))};
  var NAV_SEL='[onclick*="consultFromDiagnosis"],.sv-go,[onclick*="MEM.saveResult"],[onclick*="RISK.tow"],[onclick*="show("],[onclick*="JOIN."],[onclick*="SALES."],[data-page]';
  var CLICK_SEL='a,button,[onclick],[role="button"],input,select,textarea,label,summary,.card,[data-cat]';
  /* 준비중 안내 */
