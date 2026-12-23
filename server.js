@@ -155,6 +155,22 @@ function indexHtml() {
   const gate = fs.readFileSync(path.join(__dirname, 'lib', 'gate.js'), 'utf8');
   h = h.replace('<head>', '<head>\n<script>' + bridge + '</script>');
   h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, '<script>' + gate + '</script>\n</body>');
+  // 카카오톡·문자 링크 미리보기
+  const BASE = (process.env.SITE_URL || 'https://car114.co.kr').replace(/\/$/, '');
+  const T = '셀프진단하고 반값차수리 | CAR114';
+  const DSC = '차 몰라도 괜찮아요. 증상만 고르면 고장 부위를 알려드려요. 1분 무료 셀프진단, 바가지 안 쓰는 수리비 견적.';
+  h = h.replace(/<title>[^<]*<\/title>/, `<title>${T}</title>`)
+    .replace(/<meta property="og:title" content="[^"]*"\/?>/, `<meta property="og:title" content="${T}"/>`)
+    .replace(/<meta property="og:description" content="[^"]*"\/?>/, `<meta property="og:description" content="${DSC}"/>`)
+    .replace('<meta property="og:type" content="website"/>', `<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="반값차수리 CAR114"/>
+<meta property="og:url" content="${BASE}/"/>
+<meta property="og:image" content="${BASE}/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="차 몰라도 괜찮아요. 반값으로 수리하세요! CAR114 반값차수리"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="${BASE}/og-image.jpg"/>`);
   INDEX = Buffer.from(h);
   return INDEX;
 }
