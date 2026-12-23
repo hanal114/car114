@@ -159,6 +159,8 @@ function indexHtml() {
   const BASE = (process.env.SITE_URL || 'https://car114.co.kr').replace(/\/$/, '');
   const T = '셀프진단하고 반값차수리 | CAR114';
   const DSC = '차 몰라도 괜찮아요. 증상만 고르면 고장 부위를 알려드려요. 1분 무료 셀프진단, 바가지 안 쓰는 수리비 견적.';
+  // 예전 미리보기용으로 남아 있던 두 번째 메타 묶음(검색 차단 noindex 포함)을 지웁니다
+  h = h.replace(/<meta content="[^"]*" (?:name="(?:robots|description|twitter:card)"|property="og:[a-z_]+")\/?>\s*/g, '');
   h = h.replace(/<title>[^<]*<\/title>/, `<title>${T}</title>`)
     .replace(/<meta property="og:title" content="[^"]*"\/?>/, `<meta property="og:title" content="${T}"/>`)
     .replace(/<meta property="og:description" content="[^"]*"\/?>/, `<meta property="og:description" content="${DSC}"/>`)
