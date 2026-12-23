@@ -166,7 +166,6 @@ function indexHtml() {
     .replace(/<meta property="og:description" content="[^"]*"\/?>/, `<meta property="og:description" content="${DSC}"/>`)
     .replace('<meta property="og:type" content="website"/>', `<meta property="og:type" content="website"/>
 <meta property="og:site_name" content="반값차수리 CAR114"/>
-<meta property="og:url" content="${BASE}/"/>
 <meta property="og:image" content="${BASE}/og-image.jpg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
