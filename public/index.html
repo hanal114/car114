@@ -1090,6 +1090,35 @@ input.jn-focus{outline:3px solid #c9a45c;box-shadow:0 0 0 6px #c9a45c33;transiti
 .ag-promo .ag-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
 .ag-promo .ag-brand{font-size:20px;font-weight:900;color:#ffe08a;letter-spacing:-.3px}
 .ag-promo .ag-go{background:#fff;color:#0b4f39;font-weight:900;font-size:15px;padding:11px 15px;border-radius:12px}
+/* 3월 반값 견적 사전 신청 */
+#preSheet{position:fixed;inset:0;z-index:99992;background:rgba(8,12,24,.72);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:600px){#preSheet{align-items:center}}
+#preSheet .pre-card{position:relative;width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:22px 18px 18px;color:#13213a;word-break:keep-all}
+@media(min-width:600px){#preSheet .pre-card{border-radius:22px}}
+.pre-x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:#f1f3f7!important;color:#13213a!important;border-radius:50%;font-size:18px;cursor:pointer;box-shadow:none!important}
+.pre-badge{display:inline-block;background:#c9a45c;color:#13213a;font-weight:900;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:10px}
+#preSheet h2{margin:0 0 8px;font-size:22px;line-height:1.35}
+.pre-sub{margin:0 0 14px;color:#4a5468;font-size:15px;line-height:1.6}
+.pre-diag{background:#f3f6fb;border:1px solid #dfe6f1;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+#preSheet label{display:block;font-weight:800;font-size:15px;margin:10px 0 0}
+#preSheet label em{color:#b3261e;font-style:normal}
+#preSheet label small{color:#7a8499;font-weight:600}
+#preSheet input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:17px;padding:12px 13px;border:1.5px solid #cfd5df;border-radius:12px}
+#preSheet .pre-ok{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:13.5px;color:#4a5468;margin-top:14px;line-height:1.5}
+#preSheet .pre-ok input{width:22px;height:22px;flex:none;margin-top:1px}
+.pre-msg{color:#b3261e;font-weight:700;font-size:14px;min-height:20px;margin:8px 0 0}
+.pre-go{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3dfa6,#c9a45c);color:#13213a;font-size:18px;font-weight:900;cursor:pointer;margin-top:6px}
+.pre-go:disabled{opacity:.6}
+.pre-done{text-align:center;padding:16px 4px}.pre-big{font-size:46px}.pre-done p{color:#4a5468;line-height:1.6;margin:8px 0 18px}
+#preIn{margin:16px 0 8px}
+.pre-in{background:linear-gradient(160deg,#13213a,#1d2f52);color:#fff;border-radius:16px;padding:18px 16px;word-break:keep-all}
+.pre-in b{display:block;font-size:18px;line-height:1.4;color:#fff}
+.pre-in p{margin:6px 0 12px;color:#c9d2e3;font-size:14.5px;line-height:1.55}
+.pre-in.done{background:#eef8f2;color:#13213a;border:1px solid #bfe3cd}.pre-in.done b{color:#0e6a4b}.pre-in.done p{color:#4a5468}
+.pre-inbtn{width:100%;min-height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,#f3dfa6,#c9a45c);color:#13213a;font-size:16.5px;font-weight:900;cursor:pointer}
+.pre-in.done .pre-inbtn{background:#fff;border:1px solid #bfe3cd;color:#0e6a4b}
+.pre-adm h2 span{color:#9a6b12}.pre-csv{min-height:44px;margin:4px 0 10px;border:1px solid #d5dae3;background:#fff;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer}
+.pre-tbl{overflow-x:auto}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5320,6 +5349,67 @@ window.QDUP=(function(){
 })();
 
 </script><script>
+/* 3월 정식 오픈 '반값 견적 사전 신청': 진단을 마친 손님이 차종·지역·연락처를 남기면 오픈 때 먼저 연락 */
+window.PRE=(function(){
+ var COL='ops/main/preApps',LK='car114-pre-apps',db=null,remote=null;
+ function g(id){return document.getElementById(id)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function lget(){try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}}
+ function lset(v){try{localStorage.setItem(LK,JSON.stringify(v))}catch(e){}}
+ (async function(){try{if(!window.claude||typeof claude.use!=='function')return;db=await claude.use('db');if(!db)return;db.collection(COL).onSnapshot(function(s){remote=s.docs.map(function(d){return d.data()}).filter(Boolean);admin()},function(){})}catch(e){}})();
+ function merged(){var m={};lget().forEach(function(r){if(r&&r.id)m[r.id]=r});(remote||[]).forEach(function(r){if(r&&r.id)m[r.id]=r});return Object.values(m).sort(function(a,b){return(b.at||0)-(a.at||0)})}
+ function diag(){var sym='',part='',grade='';try{sym=(lastDiagnosis&&lastDiagnosis.symptom)||''}catch(e){}
+  try{var top=QZ.scores().filter(function(x){return x.y.length})[0];if(top)part=(top.e&&top.e.plain)||String(top.name).replace(/\(.*?\)/g,'').trim()}catch(e){}
+  try{var f=document.querySelector('#svBox .sv-grade b');if(f)grade=f.textContent}catch(e){}
+  return{sym:sym,part:part,grade:grade}}
+ function close(){var m=g('preSheet');if(m)m.remove();document.documentElement.style.overflow=''}
+ function open(){close();var d=diag();var m=document.createElement('div');m.id='preSheet';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','preT');
+  m.innerHTML='<form class="pre-card" novalidate><button type="button" class="pre-x" aria-label="닫기">✕</button><div class="pre-badge">🎁 3월 정식 오픈</div><h2 id="preT">반값 견적, 가장 먼저 받아 보세요</h2><p class="pre-sub">지금 신청하시면 <b>2027년 3월 오픈하자마자</b> 내 차 수리 견적을 먼저 보내드려요. 신청은 무료예요.</p>'+
+  (d.sym||d.part?'<div class="pre-diag"><b>내 진단 내용</b>'+(d.sym?'<span>증상: '+esc(d.sym)+'</span>':'')+(d.part?'<span>의심 부위: '+esc(d.part)+'</span>':'')+'</div>':'')+
+  '<label>차종·연식 <em>*</em><input id="preCar" autocomplete="off" placeholder="예: 쏘나타 2021년식" required></label>'+
+  '<label>사는 지역 <em>*</em><input id="preArea" autocomplete="address-level2" placeholder="예: 서울 강남구" required></label>'+
+  '<label>연락처 <em>*</em><input id="preTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required></label>'+
+  '<label>이름 <small>(선택)</small><input id="preName" autocomplete="name" placeholder="예: 홍길동"></label>'+
+  '<label class="pre-ok"><input type="checkbox" id="preAgree"><span>견적 안내 연락을 위해 연락처·차종·지역·진단 내용을 수집·이용하는 데 동의합니다. (보관: 서비스 오픈 후 1년)</span></label>'+
+  '<p class="pre-msg" id="preMsg" role="alert"></p><button type="submit" class="pre-go">사전 신청하기</button></form>';
+  document.body.appendChild(m);document.documentElement.style.overflow='hidden';
+  m.querySelector('.pre-x').onclick=close;m.addEventListener('click',function(e){if(e.target===m)close()});
+  m.querySelector('form').onsubmit=function(e){e.preventDefault();submit(d)};
+  setTimeout(function(){var c=g('preCar');if(c)c.focus()},60)}
+ function submit(d){var car=g('preCar').value.trim(),area=g('preArea').value.trim(),tel=g('preTel').value.trim(),name=g('preName').value.trim(),msg=g('preMsg');
+  var bad=!car?['preCar','차종과 연식을 적어 주세요.']:!area?['preArea','사는 지역을 적어 주세요.']:!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(tel)?['preTel','연락처를 010-0000-0000 형식으로 적어 주세요.']:!g('preAgree').checked?['preAgree','개인정보 수집·이용에 동의해 주세요.']:null;
+  if(bad){msg.textContent=bad[1];var el=g(bad[0]);if(el)el.focus();return}
+  var r={id:'pre'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),car:car,area:area,tel:tel,name:name,sym:d.sym,part:d.part,grade:d.grade};
+  var l=lget().filter(function(x){return x.id!==r.id});l.unshift(r);lset(l.slice(0,200));
+  var btn=document.querySelector('#preSheet .pre-go');btn.disabled=true;btn.textContent='신청하는 중…';
+  (db?db.collection(COL).doc(r.id).set(JSON.parse(JSON.stringify(r))):Promise.resolve()).catch(function(){}).then(function(){
+   var c=document.querySelector('#preSheet .pre-card');if(!c)return;
+   c.innerHTML='<div class="pre-done"><div class="pre-big">✅</div><h2>사전 신청 완료!</h2><p><b>2027년 3월 오픈</b> 때 <b>'+esc(tel)+'</b>로 가장 먼저 반값 견적을 안내해 드릴게요.</p><button type="button" class="pre-go">확인</button></div>';
+   c.querySelector('.pre-go').onclick=close;try{localStorage.setItem('car114-pre-done','1')}catch(e){}paintCard()})}
+ /* 진단 결과 안: 버튼 이름 바꾸고 안내 카드 넣기 */
+ function paintCard(){var res=g('result');if(!res||res.classList.contains('hidden'))return;
+  res.querySelectorAll('button[onclick="consultFromDiagnosis()"],.sv-go').forEach(function(b){var t='🎁 3월 반값 견적 먼저 받기 →';if(b.textContent!==t)b.textContent=t;b.classList.remove('sv-locked');b.classList.add('pre-open')});
+  var zone=res.querySelector('.compare-zone');if(!zone)return;var sv=g('svBox');
+  var done=false;try{done=localStorage.getItem('car114-pre-done')==='1'}catch(e){}
+  var html=done?'<div class="pre-in done"><b>✅ 3월 반값 견적 사전 신청 완료</b><p>오픈하면 가장 먼저 연락드릴게요. 다른 차도 신청하려면 아래를 누르세요.</p><button type="button" class="pre-open pre-inbtn">한 대 더 신청하기</button></div>'
+   :'<div class="pre-in"><span class="pre-badge">🎁 3월 정식 오픈</span><b>이 진단 결과로 반값 견적, 먼저 받아 보세요</b><p>차종·지역·연락처만 남기면 오픈하자마자 가장 먼저 견적을 보내드려요.</p><button type="button" class="pre-open pre-inbtn">사전 신청하기 (무료) →</button></div>';
+  var box=g('preIn');if(!box){box=document.createElement('div');box.id='preIn';(sv&&sv.parentNode===zone?sv:zone.lastElementChild).insertAdjacentElement('afterend',box)}
+  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}}
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pre-open');if(!b)return;e.preventDefault();e.stopPropagation();open()},true);
+ setInterval(paintCard,700);
+ /* 관리자: 사전 신청 명단 */
+ function admin(){var a=g('admin');if(!a||a.classList.contains('hidden'))return;var h=a.querySelector('h1');if(!h)return;
+  var box=g('preAdmin');if(!box){box=document.createElement('div');box.id='preAdmin';var bar=g('c114AdmBar');(bar||h).insertAdjacentElement('afterend',box)}
+  var L=merged(),dt=function(t){return new Date(t).toLocaleDateString('ko-KR')};
+  box.innerHTML='<div class="panel pre-adm"><h2>🎁 3월 반값 견적 사전 신청 <span>'+L.length+'건</span></h2>'+(L.length?'<button type="button" class="pre-csv">엑셀(CSV)로 받기</button><div class="pre-tbl"><table class="ad-table"><thead><tr><th>신청일</th><th>차종·연식</th><th>지역</th><th>연락처·이름</th><th>진단 내용</th></tr></thead><tbody>'+L.slice(0,300).map(function(r){return '<tr><td>'+dt(r.at)+'</td><td>'+esc(r.car)+'</td><td>'+esc(r.area)+'</td><td>'+esc(r.tel)+(r.name?'<br>'+esc(r.name):'')+'</td><td>'+esc(r.sym)+(r.part?'<br><small>의심: '+esc(r.part)+'</small>':'')+(r.grade?'<br><small>검증: '+esc(r.grade)+'</small>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 신청이 없어요.</div>')+'</div>';
+  var c=box.querySelector('.pre-csv');if(c)c.onclick=function(){var rows=[['신청일','차종·연식','지역','연락처','이름','증상','의심 부위','검증']].concat(L.map(function(r){return[dt(r.at),r.car,r.area,r.tel,r.name,r.sym,r.part,r.grade]}));
+   var csv='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+   var u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));var a2=document.createElement('a');a2.href=u;a2.download='car114-사전신청-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a2);a2.click();a2.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}}
+ setInterval(admin,1500);
+ return{open:open,admin:admin,list:merged};
+})();
+
+</script><script>
 /* 운영 범위 제한: 시스템이 갖춰질 때까지 무료 셀프진단만 운영. 다른 카드는 '준비중입니다'
    다시 모두 열려면 아래 LIMITED 를 false 로 바꾸면 됩니다. */
 (function(){
@@ -5335,7 +5425,8 @@ window.QDUP=(function(){
  window.C114_SOON=soon;
  document.addEventListener('click',function(e){
   var el=e.target.closest&&e.target.closest(CLICK_SEL);if(!el)return;
-  if(el.closest('#c114Notice,#c114Soon,#c114Login,#admin,.staff-menu,#staffBtn'))return;
+  if(el.closest('#c114Notice,#c114Soon,#c114Login,#admin,.staff-menu,#staffBtn,#preSheet,.pre-open'))return;
+  if(window.PRE&&el.closest('[onclick*="consultFromDiagnosis"],.sv-go')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();PRE.open();return}
   var home=g('home'),inHome=home&&home.contains(el);
   var block=false;
   if(inHome){block=!OK_ZONES(el)||!!el.closest(NAV_SEL)}
