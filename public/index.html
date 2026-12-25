@@ -3534,10 +3534,27 @@ function order(names){
  const out=[],per=names.map(n=>explanationFor(n,lastDiagnosis));
  const max=Math.max(0,...per.map(e=>e.symptoms.length));
  for(let j=0;j<max;j++)names.forEach((n,i)=>{const e=per[i];if(e.symptoms[j]&&!/등록되지 않았습니다/.test(e.symptoms[j]))out.push({i,j,q:e.symptoms[j],tip:(e.tips||[])[j]||''})});
- const seen={};const QD=window.QDUP,sym=(typeof lastDiagnosis!=='undefined'&&lastDiagnosis&&lastDiagnosis.symptom)||'',saf=(QD&&window.RISK_CHECKS?RISK_CHECKS(sym).map(x=>x[0]).filter(t=>!QD.restated(sym,t)):[]),kept=[];out.forEach(o=>{const k=String(o.q).replace(/\s+/g,'');if(seen[k]){o.dup=true;return}seen[k]=1;if(QD){if(QD.restated(sym,o.q)){o.dup=true;o.auto='y';return}if(saf.some(t=>QD.same(t,o.q))){o.dup=true;return}const tw=kept.find(x=>QD.same(x.q,o.q));if(tw){o.dup=true;o.twin=tw.i+'_'+tw.j;return}}kept.push(o)});
+ const seen={};const QD=window.QDUP,sym=(typeof lastDiagnosis!=='undefined'&&lastDiagnosis&&lastDiagnosis.symptom)||'',saf=(QD&&window.RISK_CHECKS?RISK_CHECKS(sym).map(x=>x[0]).filter(t=>!QD.restated(sym,t)):[]),kept=[];out.forEach(o=>{const k=String(o.q).replace(/\s+/g,'');if(seen[k]){o.dup=true;o.src=seen[k];return}seen[k]=o.i+'_'+o.j;if(QD){if(QD.restated(sym,o.q)){o.dup=true;o.auto='y';return}if(saf.some(t=>QD.same(t,o.q))){o.dup=true;o.saf=true;return}const tw=kept.find(x=>QD.same(x.q,o.q));if(tw){o.dup=true;o.twin=tw.i+'_'+tw.j;return}}kept.push(o)});
  return out;
 }
-const VIS=()=>QORDER.filter(o=>!o.dup);
+const VIS=()=>{const v=QORDER.filter(o=>!o.dup&&!o.skip),ans=o=>!!QA[o.i+'_'+o.j],done=v.filter(ans),rest=v.filter(o=>!ans(o));if(window.QZ_FULL||!rest.length)return v;const ys={};QORDER.forEach(o=>{if(AVK(o)==='y')ys[o.i]=(ys[o.i]||0)+1});const mx=Math.max(0,...rest.map(o=>ys[o.i]||0));if(!mx)return done.concat(rest);return done.concat(rest.filter(o=>(ys[o.i]||0)===mx),rest.filter(o=>(ys[o.i]||0)!==mx))};
+/* 빠른 진단: 남은 답이 어떻게 나와도 1순위 부위가 바뀌지 않으면 남은 질문을 건너뜀 */
+const AVK=o=>QA[o.i+'_'+o.j]||(o.twin&&QA[o.twin])||(o.src&&QA[o.src])||o.auto;
+const OPEN=o=>!AVK(o)&&!o.saf;
+function adaptSkip(){
+ QORDER.forEach(o=>{o.skip=false});
+ if(window.QZ_FULL)return;
+ const nP=comparisonNames.length;if(nP<2)return;
+ const st=[];for(let i=0;i<nP;i++){let y=0,n=0,r=0;QORDER.forEach(o=>{if(o.i!==i)return;const a=AVK(o);if(a==='y')y++;else if(a==='n')n++;else if(OPEN(o))r++});st.push({i,y,n,r})}
+ const better=(a,b)=>a[0]!==b[0]?a[0]>b[0]:a[1]!==b[1]?a[1]<b[1]:a[2]<b[2];
+ const alive=st.map(x=>!st.some(z=>z.i!==x.i&&better([z.y,z.n+z.r,z.i],[x.y+x.r,x.n,x.i])));
+ const nAlive=alive.filter(Boolean).length;
+ const need=new Set();
+ QORDER.forEach(o=>{if(!o.dup||!OPEN(o))return;const k=o.twin||o.src;if(k&&(nAlive>1&&alive[o.i]))need.add(k)});
+ const lead=st.find(x=>alive[x.i]);const zero=nAlive===1&&lead&&lead.y===0;
+ QORDER.forEach(o=>{if(!o.dup||!OPEN(o))return;const k=o.twin||o.src;if(k&&zero&&o.i===lead.i)need.add(k)});
+ QORDER.forEach(o=>{if(o.dup||QA[o.i+'_'+o.j])return;const k=o.i+'_'+o.j;if(zero){if(o.i!==lead.i&&!need.has(k))o.skip=true}else if(nAlive<=1)o.skip=true;else if(!alive[o.i]&&!need.has(k))o.skip=true});
+}
 renderPartCards=function(names,r){
  if(!names.length)return '';
  for(const k in QA)delete QA[k];
@@ -3546,7 +3563,7 @@ renderPartCards=function(names,r){
  return `<div class="compare-zone qz"><h3>내 차 상태 체크하기</h3><div class="qz-guide"><p><b>①</b> 질문을 읽고 내 차와 같으면 <b>예</b>를 눌러요.</p><p><b>②</b> 잘 모르겠으면 <b>💡 확인 방법</b>대로 해 보거나 <b>모름</b>을 눌러요.</p><p><b>③</b> 다 답하면 의심 부위를 <b>다른 방향 질문으로 한 번 더 검증</b>해요. 검증까지 끝나야 견적을 요청할 수 있어요.</p></div><div id="qzBody"></div><div id="qzCond"></div><div class="fu-when">${window.FUX?FUX.whenBlock():''}</div><div id="comparisonSummary" class="qz-result" aria-live="polite"></div><div id="svBox"></div><div class="btnrow"><button class="secondary" onclick="resetComparison()">처음부터 다시 답하기</button></div></div>`;
 };
 function btn(key,v,label){const on=QA[key]===v;return `<button type="button" class="qz-btn${on?' on':''}" data-q="${key}" data-v="${v}" aria-pressed="${on}">${label}</button>`}
-function answered(){return VIS().filter(o=>QA[o.i+'_'+o.j]).length}
+function answered(){adaptSkip();return VIS().filter(o=>QA[o.i+'_'+o.j]).length}
 function scores(){
  return comparisonNames.map((n,i)=>{
   const qs=QORDER.filter(o=>o.i===i);
@@ -3559,7 +3576,7 @@ function condKeys(){
  return yes.length&&window.FUX?FUX.condQs(yes).filter(q=>!/증상이 점점/.test(q)||yes.length):[];
 }
 paintComparison=function(){
- const body=document.getElementById('qzBody');if(!body)return;
+ const body=document.getElementById('qzBody');if(!body)return;adaptSkip();
  const n=answered(),N=VIS().length;
  body.innerHTML=`<div class="qz-prog"><span>답한 질문 <b>${n}</b> / ${N}</span><div class="match-track"><span style="width:${N?Math.round(n/N*100):0}%"></span></div></div><ol class="qz-list">${VIS().map((o,k)=>{const key=o.i+'_'+o.j,a=QA[key];return `<li class="qz-item${a?' done':''}"><div class="qz-num">${k+1}</div><div class="qz-main"><p class="qz-q">${safe(o.q)}</p>${o.tip?`<p class="qz-tip">💡 확인 방법: ${safe(o.tip)}</p>`:''}<div class="qz-btns">${btn(key,'y','예')}${btn(key,'n','아니요')}${btn(key,'u','모름')}</div></div></li>`}).join('')}</ol>`;
  // 상황 질문
@@ -3599,7 +3616,7 @@ comparisonMemo=function(){
  return m;
 };
 // 결과 상단 '가능한 고장 부위'도 쉬운 이름으로
-window.QZ={QA,scores:()=>scores(),order:()=>VIS(),all:()=>QORDER,answered:()=>answered()};
+window.QZ={QA,scores:()=>scores(),order:()=>VIS(),all:()=>QORDER,answered:()=>answered(),adapt:()=>adaptSkip()};
 const _rr=renderResult;
 renderResult=function(r){
  _rr(r);
@@ -3780,7 +3797,7 @@ function paintCat(){
  // 이미 시도한 부위 결과 다시 계산
  if(!cand.length){S.final={grade:'해당 없음'};}
  let html=`<div class="sv-box"><div class="sv-head"><span class="sv-step">②</span><b>셀프검증 (역진단)</b></div><p class="sv-lead">처음 질문으로 고른 의심 부위가 맞는지, <b>다른 방향의 질문</b>으로 한 번 더 확인해요.</p>`;
- const asked=QZ.order().map(o=>o.q);
+ const asked=QZ.all().filter(o=>!o.dup).map(o=>o.q);
  S.tried=[];S.final=cand.length?null:S.final;
  for(let i=0;i<cand.length;i++){
   const part=cand[i].name;const qs=dedupe(V[part]||[],asked);
@@ -4465,7 +4482,7 @@ function stepify(){const res=g('result');if(!res)return;
   items.forEach(li=>{li.classList.toggle('ez-cur',li===cur);const was=li.dataset.ezq;const k=String(items.indexOf(li));if(was!==k)li.dataset.ezq=k});
   let bar=ol.previousElementSibling&&ol.previousElementSibling.classList.contains('ez-stepbar')?ol.previousElementSibling:null;
   const done=items.filter(li=>li.classList.contains('done')).length,N=items.length;
-  const h=`<div class="ez-stepbar"><span>${cur?`질문 <b>${items.indexOf(cur)+1}</b> / ${N}`:`${N}개 질문에 모두 답했어요 ✅`}</span><button type="button" class="ez-allbtn" onclick="EZ.toggleAll()">${allMode?'한 개씩 보기':'질문 모두 보기'}</button></div>`;
+  const h=`<div class="ez-stepbar"><span>${cur?`질문 <b>${items.indexOf(cur)+1}</b> / ${N}`:`${ol.closest('#qzBody')&&window.QZ&&QZ.all().some(o=>o.skip)?'답이 충분해서 남은 질문은 건너뛰었어요 ✅':N+'개 질문에 모두 답했어요 ✅'}`}</span><button type="button" class="ez-allbtn" onclick="EZ.toggleAll()">${allMode?'한 개씩 보기':'질문 모두 보기'}</button></div>`;
   if(!bar){ol.insertAdjacentHTML('beforebegin',h)}else if(bar.outerHTML!==h)bar.outerHTML=h;
   const key=ol.className+'|'+(cur?cur.dataset.ezq:'end');
   if(!allMode&&cur&&ol.dataset.ezlast!==key&&ol.dataset.ezlast){const r=cur.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)cur.scrollIntoView({behavior:'smooth',block:'center'})}
