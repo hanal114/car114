@@ -1119,6 +1119,36 @@ input.jn-focus{outline:3px solid #c9a45c;box-shadow:0 0 0 6px #c9a45c33;transiti
 .pre-in.done .pre-inbtn{background:#fff;border:1px solid #bfe3cd;color:#0e6a4b}
 .pre-adm h2 span{color:#9a6b12}.pre-csv{min-height:44px;margin:4px 0 10px;border:1px solid #d5dae3;background:#fff;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer}
 .pre-tbl{overflow-x:auto}
+/* AI 소음 진단 */
+.ai-noise{margin:18px 0 6px;padding:20px 16px;border-radius:18px;background:linear-gradient(160deg,#0f1a2e,#1f2f57);color:#fff;word-break:keep-all;box-shadow:0 12px 26px rgba(19,33,58,.22)}
+.ai-badge{display:inline-block;background:linear-gradient(135deg,#7ee0c3,#4fb3ff);color:#0b1426;font-weight:900;font-size:12.5px;padding:4px 10px;border-radius:999px;letter-spacing:.5px}
+.ai-noise h3{margin:8px 0 6px;font-size:22px;font-weight:900;color:#fff}.ai-noise h3 small{font-size:15px;color:#9fe6d0;font-weight:800}
+.ai-top p{margin:0 0 6px;color:#d2dbec;font-size:15px;line-height:1.6}.ai-top b{color:#fff}
+.ai-lab{margin:14px 0 8px;font-weight:800;font-size:15px;color:#f3d98f}.ai-lab small{color:#aab6cc;font-weight:600}
+.ai-when{display:flex;flex-wrap:wrap;gap:7px}
+.ai-chip{min-height:40px;padding:8px 12px;border-radius:999px;border:1.5px solid #3d5080;background:transparent;color:#dbe3f2;font-size:14px;font-weight:700;cursor:pointer}
+.ai-chip[aria-pressed="true"]{background:#f3d98f;border-color:#f3d98f;color:#13213a}
+.ai-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ai-rec,.ai-file{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;font-size:15.5px;font-weight:900;cursor:pointer;text-align:center;padding:6px}
+.ai-rec{border:0;background:#e5484d;color:#fff}.ai-rec.on{animation:aiPulse 1s infinite}
+@keyframes aiPulse{50%{box-shadow:0 0 0 8px rgba(229,72,77,.25)}}
+.ai-file{background:#fff;color:#13213a}
+.ai-stat{margin:10px 0 0;font-size:14px;color:#d2dbec;display:flex;flex-direction:column;gap:6px}.ai-stat audio{width:100%}
+.ai-ok{color:#9fe6d0;font-weight:800}.ai-err{color:#ffb4b4;font-weight:700}.ai-live{color:#ffd0d0;font-weight:800}
+.ai-go{width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#7ee0c3,#4fb3ff);color:#0b1426;font-size:18px;font-weight:900;cursor:pointer}
+.ai-go:disabled{opacity:.45;cursor:default}
+.ai-res{margin-top:14px;background:#fff;color:#13213a;border-radius:14px;padding:16px}
+.ai-res.err{background:#fff1f1;color:#8a1f1f;font-weight:700}
+.ai-rh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.ai-rh b{font-size:17px}
+.ai-risk{font-size:13px;font-weight:900;padding:4px 10px;border-radius:999px}.ai-risk.low{background:#e6f6ee;color:#0e6a4b}.ai-risk.mid{background:#fff3d6;color:#8a5a00}.ai-risk.high{background:#ffe3e3;color:#b3261e}
+.ai-snd{margin:0 0 10px;font-size:14.5px;color:#3d4a63;line-height:1.55}
+.ai-parts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ai-parts li{border:1px solid #e3e8f0;border-radius:12px;padding:10px 12px}.ai-parts li.first{border:2px solid #c9a45c;background:#fffaf0}
+.ai-parts li div{display:flex;justify-content:space-between;gap:8px;align-items:center}.ai-parts li b{font-size:16px}
+.ai-ch{font-size:12.5px;font-weight:800;color:#6b5320;background:#f6ecd4;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.ai-parts p{margin:4px 0 0;font-size:14px;color:#4a5468;line-height:1.55}
+.ai-adv{margin:10px 0 0;font-weight:800;font-size:15px}.ai-cau{margin:10px 0 0;font-size:12.5px;color:#7a8499;line-height:1.5}
+.ai-note{margin:12px 0 0;font-size:12.5px;color:#aab6cc;line-height:1.6}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5355,13 +5385,80 @@ window.QDUP=(function(){
   if(cs&&!g('catLead')){var h=cs.querySelector('h2');if(h){h.insertAdjacentHTML('afterend','<p id="catLead" class="cat-lead">여성 운전자, 초보 운전자도 이상 증상을<br>스스로 확인하고 바가지 안 쓰는 수리비 견적 가능.<br><b>AS기간 끝난 수입차도 수리비 걱정 끝.</b></p>')}}
   var cl=g('catLead'),h2=cs&&cs.querySelector('h2');if(cl&&h2&&h2.nextElementSibling!==cl)h2.insertAdjacentElement('afterend',cl);
   var gr=g('categoryGrid');if(gr){var cp=g('catPick');if(!cp){gr.insertAdjacentHTML('beforebegin','<p id="catPick" class="cat-pick">👇 이상 증상을 다음 카테고리 중 선택하세요</p>');}else if(cp.nextElementSibling!==gr){gr.insertAdjacentElement('beforebegin',cp)}}
-  if(gr){var why=g('whyHalf');if(!why){gr.insertAdjacentHTML('afterend','<div id="whyHalf" class="why-half"><h3>💡 반값차수리가 가능한 이유</h3><p>소비자 가격과 업자 가격의 <b>2중 가격제</b>를 활용해 <b>CAR114 회원에게 업자 가격</b> 제공 가능한 업체들을 연결합니다.</p></div>')}else if(why.previousElementSibling!==gr){gr.insertAdjacentElement('afterend',why)}}
+  if(gr){var why=g('whyHalf');if(!why){gr.insertAdjacentHTML('afterend','<div id="whyHalf" class="why-half"><h3>💡 반값차수리가 가능한 이유</h3><p>소비자 가격과 업자 가격의 <b>2중 가격제</b>를 활용해 <b>CAR114 회원에게 업자 가격</b> 제공 가능한 업체들을 연결합니다.</p></div>')}else{var an=g('aiNoise')||gr;if(why.previousElementSibling!==an)an.insertAdjacentElement('afterend',why)}}
   var mh=g('memHealth');if(mh){var ag=g('agPromo');if(!ag){mh.insertAdjacentHTML('afterend','<a id="agPromo" class="section ag-promo" href="https://autoguide.co.kr" target="_blank" rel="noopener"><span class="ag-tag">🚢 중고차 수출</span><b class="ag-h">바이어가 매입가격 오픈!</b><span class="ag-s">진짜 직거래 중고차 수출</span><span class="ag-row"><span class="ag-brand">오토가이드</span><span class="ag-go">autoguide.co.kr 바로가기 ↗</span></span></a>')}else if(mh.nextElementSibling!==ag){mh.insertAdjacentElement('afterend',ag)}}
   var oc=g('otherSvcCard'),hd=g('homeDiag');
   if(oc&&hd){var sec=hd.closest('.section');if(sec&&sec.nextElementSibling!==oc)sec.insertAdjacentElement('afterend',oc)}
  }
  function fit(){var h=document.querySelector('#whyHalf h3');if(!h||!h.offsetWidth)return;h.style.fontSize='';var f=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth&&f>12&&n++<30){f-=1;h.style.fontSize=f+'px'}}
  run();setTimeout(run,600);setTimeout(function(){run();fit()},2000);window.addEventListener('resize',fit);
+})();
+
+</script><script>
+/* AI 진단 (자동차 소음): 20초 녹음하거나 녹음 파일을 올리면 서버(/api/ai/noise)가 AI로 들어 보고 의심 부위를 알려줌 */
+window.AIN=(function(){
+ var MAXS=20,RATE=16000,st={blob:null,name:'',when:[],rec:null,timer:null,busy:false};
+ function g(id){return document.getElementById(id)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ var WHEN=['시동 걸 때','달릴 때','속도 높을 때','브레이크 밟을 때','핸들 돌릴 때','방지턱 넘을 때','서 있을 때','에어컨 켤 때'];
+ function card(){var gr=g('categoryGrid');if(!gr)return;var c=g('aiNoise');
+  if(!c){gr.insertAdjacentHTML('afterend','<section id="aiNoise" class="ai-noise" aria-labelledby="aiT"><div class="ai-top"><span class="ai-badge">NEW · AI</span><h3 id="aiT">🎧 AI 진단 <small>(자동차 소음)</small></h3><p>이상한 소리를 <b>20초 녹음</b>해서 올리면, AI가 들어 보고 의심되는 부위를 알려드려요.</p></div>'+
+   '<p class="ai-lab">① 언제 나는 소리인가요? <small>(여러 개 선택)</small></p><div class="ai-when">'+WHEN.map(function(w){return '<button type="button" class="ai-chip" aria-pressed="false" data-w="'+esc(w)+'">'+esc(w)+'</button>'}).join('')+'</div>'+
+   '<p class="ai-lab">② 소리를 녹음하거나 녹음 파일을 올려 주세요</p><div class="ai-btns"><button type="button" class="ai-rec" id="aiRec">🎙 20초 녹음하기</button><label class="ai-file">📁 녹음 파일 올리기<input type="file" id="aiFile" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.aac,.amr,.3gp" hidden></label></div>'+
+   '<div id="aiStat" class="ai-stat" aria-live="polite"></div><button type="button" class="ai-go" id="aiGo" disabled>🤖 AI 진단 받기</button>'+
+   '<div id="aiOut" aria-live="polite"></div><p class="ai-note">💡 휴대폰을 소리 나는 곳(보닛 앞·바퀴 옆) 가까이 두고, 안전한 곳에서 녹음하세요. 운전 중에는 동승자가 녹음해 주세요.<br>🔒 녹음 파일은 진단을 위해 AI(OpenAI)로 보내지고, CAR114 서버에는 저장하지 않아요.</p></section>');c=g('aiNoise');bind()}
+  var why=g('whyHalf');if(why&&c&&c.nextElementSibling!==why)c.insertAdjacentElement('afterend',why);
+  if(c.previousElementSibling!==gr)gr.insertAdjacentElement('afterend',c)}
+ function stat(h){var s=g('aiStat');if(s)s.innerHTML=h}
+ function setBlob(b,name){st.blob=b;st.name=name;var u=URL.createObjectURL(b);stat('<audio controls src="'+u+'" preload="metadata"></audio><span class="ai-ok">✅ '+esc(name)+' 준비 완료</span>');g('aiGo').disabled=false;g('aiOut').innerHTML=''}
+ function bind(){
+  g('aiNoise').querySelectorAll('.ai-chip').forEach(function(b){b.onclick=function(){var w=b.dataset.w,i=st.when.indexOf(w);if(i<0)st.when.push(w);else st.when.splice(i,1);b.setAttribute('aria-pressed',i<0?'true':'false')}});
+  g('aiRec').onclick=function(){if(st.rec)stop();else record()};
+  g('aiFile').onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>25*1024*1024){stat('<span class="ai-err">파일이 너무 커요 (25MB 이하).</span>');return}setBlob(f,f.name||'녹음 파일');e.target.value=''};
+  g('aiGo').onclick=send}
+ function record(){if(!navigator.mediaDevices||!window.MediaRecorder){stat('<span class="ai-err">이 브라우저에서는 바로 녹음이 안 돼요. 휴대폰 녹음 앱으로 녹음한 뒤 <b>📁 녹음 파일 올리기</b>를 눌러 주세요.</span>');return}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(stream){
+   var chunks=[],r=new MediaRecorder(stream);st.rec=r;var left=MAXS;
+   r.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+   r.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearInterval(st.timer);st.rec=null;g('aiRec').textContent='🎙 다시 녹음하기';g('aiRec').classList.remove('on');
+    var b=new Blob(chunks,{type:r.mimeType||'audio/webm'});if(b.size<1000){stat('<span class="ai-err">녹음이 너무 짧아요. 다시 녹음해 주세요.</span>');return}setBlob(b,'직접 녹음 ('+(MAXS-left)+'초)')};
+   r.start(250);g('aiRec').classList.add('on');
+   var tick=function(){g('aiRec').textContent='⏹ 녹음 멈추기 ('+left+'초)';stat('<span class="ai-live">🔴 녹음 중… 소리가 날 때까지 기다려 주세요</span>')};tick();
+   st.timer=setInterval(function(){left--;tick();if(left<=0)stop()},1000);
+  }).catch(function(){stat('<span class="ai-err">마이크를 쓸 수 없어요. 브라우저에서 마이크 권한을 허용하거나, 녹음 앱으로 녹음한 파일을 올려 주세요.</span>')})}
+ function stop(){if(st.rec&&st.rec.state!=='inactive')st.rec.stop()}
+ /* 어떤 형식이든 16kHz 모노 WAV(최대 20초)로 바꿔서 보냄 */
+ function toWav(blob){return blob.arrayBuffer().then(function(buf){var AC=window.AudioContext||window.webkitAudioContext;var ac=new AC();
+  return new Promise(function(ok,no){ac.decodeAudioData(buf,ok,no)}).then(function(ab){
+   var dur=Math.min(ab.duration,MAXS+1),len=Math.floor(dur*RATE);var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;var oc=new OC(1,len,RATE);
+   var src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start(0);
+   return oc.startRendering().then(function(r){try{ac.close()}catch(e){}var d=r.getChannelData(0),n=d.length,out=new DataView(new ArrayBuffer(44+n*2));
+    var w=function(o,s){for(var i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
+    w(0,'RIFF');out.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);out.setUint32(24,RATE,true);out.setUint32(28,RATE*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);w(36,'data');out.setUint32(40,n*2,true);
+    var peak=0;for(var i=0;i<n;i++){var v=Math.max(-1,Math.min(1,d[i]));if(Math.abs(v)>peak)peak=Math.abs(v);out.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
+    return{wav:new Uint8Array(out.buffer),sec:n/RATE,peak:peak}})})})}
+ function b64(u8){var s='',C=0x8000;for(var i=0;i<u8.length;i+=C)s+=String.fromCharCode.apply(null,u8.subarray(i,i+C));return btoa(s)}
+ function send(){if(st.busy||!st.blob)return;st.busy=true;var go=g('aiGo'),out=g('aiOut');go.disabled=true;go.textContent='🤖 AI가 소리를 듣는 중… (10~30초)';out.innerHTML='';
+  toWav(st.blob).then(function(r){
+   if(r.sec<2)throw{msg:'소리가 2초보다 짧아요. 조금 더 길게 녹음해 주세요.'};
+   if(r.peak<0.01)throw{msg:'소리가 거의 들리지 않아요. 휴대폰을 소리 나는 곳 가까이 두고 다시 녹음해 주세요.'};
+   var car='';try{var c=JSON.parse(localStorage.getItem('car114-mem-health')||'null');if(c&&c.car)car=c.car}catch(e){}
+   return fetch('/api/ai/noise',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:b64(r.wav),sec:Math.round(r.sec),when:st.when,car:car})})
+    .catch(function(){throw{msg:'AI 진단은 car114.co.kr에서 이용할 수 있어요.'}})
+    .then(function(res){return res.json().catch(function(){return{}}).then(function(j){if(!res.ok)throw{msg:j.error||'AI 진단을 하지 못했어요. 잠시 후 다시 시도해 주세요.'};return j})})})
+  .then(show).catch(function(e){out.innerHTML='<div class="ai-res err">⚠️ '+esc(e&&e.msg?e.msg:'파일을 읽지 못했어요. 다른 녹음 파일로 다시 해 주세요.')+'</div>'})
+  .then(function(){st.busy=false;go.disabled=false;go.textContent='🤖 AI 진단 받기'})}
+ function show(j){var out=g('aiOut');var r=j.result||{};
+  if(!r.parts&&j.text){out.innerHTML='<div class="ai-res"><b>🤖 AI 진단 결과</b><p>'+esc(j.text)+'</p></div>';return}
+  var RC={'낮음':'low','주의':'mid','위험':'high'};
+  out.innerHTML='<div class="ai-res"><div class="ai-rh"><b>🤖 AI 진단 결과</b>'+(r.risk?'<span class="ai-risk '+(RC[r.risk]||'mid')+'">위험도: '+esc(r.risk)+'</span>':'')+'</div>'+
+   (r.sound?'<p class="ai-snd">🔊 들린 소리: '+esc(r.sound)+'</p>':'')+
+   ((r.parts||[]).length?'<ol class="ai-parts">'+r.parts.slice(0,3).map(function(p,k){return '<li'+(k===0?' class="first"':'')+'><div><b>'+esc(p.name)+'</b>'+(p.chance?'<span class="ai-ch">가능성 '+esc(p.chance)+'</span>':'')+'</div><p>'+esc(p.why||'')+'</p></li>'}).join('')+'</ol>':'<p>녹음만으로는 고장 부위를 특정하기 어려워요.</p>')+
+   (r.advice?'<p class="ai-adv">👉 '+esc(r.advice)+'</p>':'')+
+   '<p class="ai-cau">AI가 소리만 듣고 추정한 참고 결과예요. 정확한 원인은 위의 증상 카테고리로 한 번 더 확인하고, 정비소 점검으로 확인하세요.</p></div>';
+  out.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ card();setInterval(card,1500);
+ return{card:card};
 })();
 
 </script><script>
@@ -5432,7 +5529,7 @@ window.PRE=(function(){
  var LIMITED=true;if(!LIMITED)return;
  function g(id){return document.getElementById(id)}
  function diagSec(){var h=g('homeDiag')||g('categorySelect');return h?h.closest('.section'):null}
- var OK_ZONES=function(el){var d=diagSec();return (d&&d.contains(el))||(g('carVideos')&&g('carVideos').contains(el))||(g('agPromo')&&g('agPromo').contains(el))};
+ var OK_ZONES=function(el){var d=diagSec();return (d&&d.contains(el))||(g('carVideos')&&g('carVideos').contains(el))||(g('agPromo')&&g('agPromo').contains(el))||(g('aiNoise')&&g('aiNoise').contains(el))};
  var NAV_SEL='[onclick*="consultFromDiagnosis"],.sv-go,[onclick*="MEM.saveResult"],[onclick*="RISK.tow"],[onclick*="show("],[onclick*="JOIN."],[onclick*="SALES."],[data-page]';
  var CLICK_SEL='a,button,[onclick],[role="button"],input,select,textarea,label,summary,.card,[data-cat]';
  /* 준비중 안내 */

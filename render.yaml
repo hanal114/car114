@@ -22,6 +22,8 @@ services:
         sync: false
       - key: PREVIEW_PASSWORD  # 값이 있으면 '서비스 준비중' 잠금. 정식 오픈 때 지우면 누구나 접속
         sync: false
+      - key: OPENAI_API_KEY    # AI 소음 진단용 OpenAI API 키 (Render 화면에서 직접 입력)
+        sync: false
       - key: SITE_URL          # 도메인 연결 후 https://도메인 으로 입력
         sync: false
     disk:

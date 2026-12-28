@@ -99,6 +99,9 @@ button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:12px;ba
 const tries = new Map();
 function tooMany(ip) { const now = Date.now(); const t = (tries.get(ip) || []).filter(x => now - x < 600e3); tries.set(ip, t); return t.length >= 10; }
 function addTry(ip) { (tries.get(ip) || tries.set(ip, []).get(ip)).push(Date.now()); }
+// AI 진단 제한 (IP당 1시간에 5번)
+const AI = { day: '', n: 0 }, aiHits = new Map();
+function aiLimited(ip) { const now = Date.now(); const t = (aiHits.get(ip) || []).filter(x => now - x < 3600e3); if (t.length >= (Number(process.env.AI_HOURLY_LIMIT) || 5)) { aiHits.set(ip, t); return true; } t.push(now); aiHits.set(ip, t); return false; }
 // 쓰기 제한 (IP당 1분에 60번)
 const writes = new Map();
 function writeLimited(ip) { const now = Date.now(); const t = (writes.get(ip) || []).filter(x => now - x < 60e3); t.push(now); writes.set(ip, t); return t.length > 60; }
@@ -263,6 +266,40 @@ const server = http.createServer(async (req, res) => {
         if (!admin) return json(res, 403, { error: '관리자만 지울 수 있습니다.' });
         if (D.cols[cp]) delete D.cols[cp][id]; save(); return json(res, 200, { ok: true });
       }
+    }
+
+    // ── AI 진단 (자동차 소음) ──
+    if (p === '/api/ai/noise' && req.method === 'POST') {
+      const key = process.env.OPENAI_API_KEY;
+      if (!key) return json(res, 503, { error: 'AI 진단 연결을 준비 중이에요. 조금만 기다려 주세요.' });
+      if (aiLimited(ip)) return json(res, 429, { error: 'AI 진단은 1시간에 5번까지 할 수 있어요. 잠시 후 다시 해 주세요.' });
+      const day = new Date().toISOString().slice(0, 10);
+      if (AI.day !== day) { AI.day = day; AI.n = 0; }
+      if (AI.n >= (Number(process.env.AI_DAILY_LIMIT) || 300)) return json(res, 429, { error: '오늘 AI 진단 이용량이 많아 마감됐어요. 내일 다시 이용해 주세요.' });
+      const b = JSON.parse((await body(req, 3 * 1024 * 1024)).toString() || '{}');
+      const audio = String(b.audio || '');
+      if (audio.length < 1000 || !/^[A-Za-z0-9+/=]+$/.test(audio.slice(0, 200))) return json(res, 400, { error: '녹음 파일을 읽지 못했어요.' });
+      const when = (Array.isArray(b.when) ? b.when : []).map(String).slice(0, 8).join(', ').slice(0, 200);
+      const car = String(b.car || '').slice(0, 60);
+      AI.n++;
+      const sys = '너는 20년 경력의 한국 자동차 정비사야. 차를 잘 모르는 일반인이 녹음한 자동차 소음을 듣고, 어떤 소리인지와 의심되는 고장 부위를 쉬운 한국어로 알려줘. 소리만으로는 확정할 수 없으니 추정이라는 점을 지키고, 과장하거나 불안하게 만들지 마. 브레이크·조향·연기·과열처럼 안전과 관련된 경우에만 위험이라고 해. 녹음이 자동차 소리가 아니거나 너무 작으면 parts를 빈 배열로 두고 sound에 그 이유를 써. 반드시 다음 JSON 하나만 출력해: {"sound":"들린 소리를 한 문장으로","parts":[{"name":"의심 부위(쉬운 말, 괄호에 정비 용어)","why":"그렇게 본 이유 한두 문장","chance":"높음|보통|낮음"}],"risk":"낮음|주의|위험","advice":"지금 하면 좋은 일 한 문장"} parts는 가능성 높은 순서로 최대 3개.';
+      const user = `이 녹음은 자동차에서 나는 이상한 소리예요.${when ? ' 소리가 나는 때: ' + when + '.' : ''}${car ? ' 차종: ' + car + '.' : ''} 녹음 길이: 약 ${Number(b.sec) || 20}초.`;
+      try {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+        const r = await fetch((process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1') + '/chat/completions', {
+          method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-audio-1.5', modalities: ['text'], max_completion_tokens: 900,
+            messages: [{ role: 'system', content: sys }, { role: 'user', content: [{ type: 'text', text: user }, { type: 'input_audio', input_audio: { data: audio, format: 'wav' } }] }] })
+        });
+        clearTimeout(tm);
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { console.error('openai', r.status, j && j.error && j.error.message); return json(res, 502, { error: 'AI 진단을 하지 못했어요. 잠시 후 다시 시도해 주세요.' }); }
+        const text = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim();
+        let result = null; const m = text.match(/\{[\s\S]*\}/); if (m) { try { result = JSON.parse(m[0]); } catch (e) {} }
+        (D.cols['ops/main/aiNoise'] = D.cols['ops/main/aiNoise'] || {})['ai' + Date.now().toString(36)] = { at: Date.now(), when, car, sec: Number(b.sec) || 0, result, text: result ? '' : text.slice(0, 1000) }; save();
+        return json(res, 200, result ? { result } : { text });
+      } catch (e) { console.error('openai', e.message); return json(res, 504, { error: 'AI 응답이 늦어요. 잠시 후 다시 시도해 주세요.' }); }
     }
 
     // ── 사진·파일 올리기 ──
