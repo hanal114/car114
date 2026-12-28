@@ -5244,6 +5244,22 @@ return {install,close,dismiss};
 })();
 
 </script><script>
+/* 증상 데이터 보강 */
+(function(){
+ try{
+  var P=window.PLAIN||{};
+  /* 시동: 점프로 시동이 걸리는 경우 (배터리 방전 → 배터리 수명 / 발전기 충전 불량 / 대기 전류 소모) */
+  var G=GROUPS.find(function(g){return g[0]==='시동'});
+  if(G&&!G[2].some(function(x){return x[0]==='점프하면 시동이 걸림'})){
+   G[2].unshift(['점프하면 시동이 걸림','발전기·배터리·시동을 꺼도 계속 소모되는 전기','충전 전압과 배터리 상태 점검','주의']);
+  }
+  if(P['발전기']&&!P['발전기'][2].some(function(q){return /점프/.test(q[0])})){
+   P['발전기'][2].splice(1,0,['점프로 시동을 건 뒤 30분 넘게 달렸는데도 다음에 또 시동이 안 걸리나요?','정상이면 달리는 동안 발전기가 배터리를 다시 채워요.']);
+  }
+ }catch(e){console.error(e)}
+})();
+
+</script><script>
 /* 영상 넘기기 안에서 2번째 영상부터 재생이 안 되던 문제: 기본 재생 막대 대신 우리 재생 버튼을 쓰고, 보고 있는 영상에만 재생 막대를 붙임 */
 (function(){
  var t=document.getElementById('vidTrack');if(!t)return;
