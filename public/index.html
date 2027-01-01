@@ -1244,6 +1244,11 @@ header.top .logo span{font-size:28px!important}
 .uc-fs{border:0;margin:0 0 6px;padding:0}.uc-fs legend{font-weight:900;font-size:16px;color:#13213a;margin:10px 0 0;padding:0}
 .uc-fs legend small{color:#7a8499;font-weight:600}
 .uc-l{margin:12px 0 6px;font-weight:800;font-size:15px;color:#13213a}.uc-l em{color:#b3261e;font-style:normal}
+/* 숨긴 선택 버튼이 화면 밖으로 나가 폭이 늘어나지 않게 고정 */
+#usedcar,#carbook{max-width:100%}
+#usedcar .uc-chips,#carbook form,#carbook fieldset,#carbook .feat-form{position:relative}
+#usedcar .uc-chips input[type=radio],#carbook input[type=radio]{position:absolute!important;left:0!important;top:0;width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden;clip-path:inset(50%)}
+#carbook input:not([type=radio]):not([type=checkbox]){font-size:16px}
 .uc-chips{display:flex;flex-wrap:wrap;gap:7px}
 .uc-chips input{position:absolute;opacity:0;pointer-events:none}
 .uc-chips label{display:inline-flex!important;align-items:center;min-height:42px;margin:0!important;padding:8px 13px;border-radius:999px;border:1.5px solid #d5dae3;background:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
