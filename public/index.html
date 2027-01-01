@@ -1234,6 +1234,27 @@ html:not(.sd-on) #home > *:not(#quickHome):not(#salesRecruit):not(#publicGuides)
 #ezGuideIdx{margin-top:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 header.top .logo{font-size:0!important}
 header.top .logo span{font-size:28px!important}
+/* 중고차 싸게 구입 */
+.uc-mk{background:linear-gradient(transparent 62%,#ffe1c2 62%);color:#c0561b;font-weight:900;padding:0 1px}
+.uc-box{margin:16px 0 0;padding:18px 16px;border-radius:18px;background:#fff;border:1px solid #e3e8f2;box-shadow:0 6px 18px rgba(19,33,58,.06)}
+.uc-check{background:#f7f9ff}
+.uc-t{margin:0 0 6px;font-size:clamp(20px,5.8vw,24px);font-weight:900;color:#1a2f6b;line-height:1.35}
+.uc-sub{margin:0 0 6px;font-size:16.5px;font-weight:900;color:#1a2f6b}
+.uc-d{margin:0 0 10px;font-size:15.5px;line-height:1.7;color:#2b3447;font-weight:600}
+.uc-fs{border:0;margin:0 0 6px;padding:0}.uc-fs legend{font-weight:900;font-size:16px;color:#13213a;margin:10px 0 0;padding:0}
+.uc-fs legend small{color:#7a8499;font-weight:600}
+.uc-l{margin:12px 0 6px;font-weight:800;font-size:15px;color:#13213a}.uc-l em{color:#b3261e;font-style:normal}
+.uc-chips{display:flex;flex-wrap:wrap;gap:7px}
+.uc-chips input{position:absolute;opacity:0;pointer-events:none}
+.uc-chips label{display:inline-flex!important;align-items:center;min-height:42px;margin:0!important;padding:8px 13px;border-radius:999px;border:1.5px solid #d5dae3;background:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
+.uc-chips input:checked+label{background:#1a2f6b;border-color:#1a2f6b;color:#fff}
+.uc-chips input:focus-visible+label{outline:3px solid #4fb3ff}
+.uc-g2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.uc-want{margin:12px 0 0;border:1px solid #e3e8f2;border-radius:12px;padding:10px 12px;background:#fafbfe}
+.uc-want summary{font-weight:800;font-size:15px;cursor:pointer;min-height:32px}.uc-want summary small{display:block;color:#7a8499;font-weight:600;font-size:13px}
+#ukUrl{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:13px;border:1.5px solid #cfd5df;border-radius:12px;background:#fff}
+.uc-patent{display:block;width:fit-content;margin:12px auto 0;padding:8px 16px;border-radius:999px;background:#fdf3c8;border:1px solid #ecd27a;color:#1a2f6b;font-weight:900;font-size:14.5px}
+#usedcar .feat-go{background:#f6d35b;color:#1a2f6b}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5775,7 +5796,60 @@ window.FEAT=(function(){
   var m={};lget(NLK,[]).forEach(function(r){m[r.id]=r});(ncRemote||[]).forEach(function(r){if(r&&r.id)m[r.id]=r});var L=Object.values(m).sort(function(x,y){return y.at-x.at});
   var h='<div class="panel pre-adm"><h2>🚘 신차 견적 비교 신청 <span>'+L.length+'건</span></h2>'+(L.length?'<div class="pre-tbl"><table class="ad-table"><thead><tr><th>신청일</th><th>차종</th><th>구매 시기</th><th>지역</th><th>연락처</th><th>메모</th></tr></thead><tbody>'+L.slice(0,300).map(function(r){return '<tr><td>'+new Date(r.at).toLocaleDateString('ko-KR')+'</td><td>'+esc(r.brand+' '+r.model)+'</td><td>'+esc(r.when)+'</td><td>'+esc(r.area)+'</td><td>'+esc(r.tel)+'</td><td>'+esc(r.memo)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 신청이 없어요.</div>')+'</div>';
   if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
- function setup(){newcar();carbook()}
+
+ /* ── 중고차 싸게 구입 (다음카 프로그램: 차 3대 추천 · 무료 매물 확인) ── */
+ var U1='ops/main/usedReco',U2='ops/main/usedCheck',ur={},uc={};
+ (async function(){try{if(!window.claude||typeof claude.use!=='function')return;var d=await claude.use('db');if(!d)return;
+  d.collection(U1).onSnapshot(function(s){s.docs.forEach(function(x){var v=x.data();if(v&&v.id)ur[v.id]=v});admin2()},function(){});
+  d.collection(U2).onSnapshot(function(s){s.docs.forEach(function(x){var v=x.data();if(v&&v.id)uc[v.id]=v});admin2()},function(){})}catch(e){}})();
+ function saveTo(col,lk,r){var l=lget(lk,[]);l.unshift(r);lset(lk,l.slice(0,100));return (db?db.collection(col).doc(r.id).set(r):Promise.resolve()).catch(function(){})}
+ function chips(name,arr){return '<div class="uc-chips">'+arr.map(function(v,i){return '<input type="radio" name="'+name+'" id="'+name+i+'" value="'+v+'"><label for="'+name+i+'">'+v+'</label>'}).join('')+'</div>'}
+ function sel(id,arr){return '<select id="'+id+'"><option value="">선택하세요</option>'+arr.map(function(v){return '<option>'+v+'</option>'}).join('')+'</select>'}
+ var rv=function(n){var e=document.querySelector('input[name='+n+']:checked');return e?e.value:''};
+ var okTel=function(t){return /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(t)};
+ function usedcar(){page('usedcar','<span class="feat-badge">🚙 중고차</span><h1 class="feat-h">광고에서 본 그 차를 <mark class="uc-mk">더 싸게</mark> 구입하는 방법</h1>'+
+  '<section class="uc-box" id="ucReco"><h2 class="uc-t">중고차, 예산과 용도만 알려주세요.</h2><p class="uc-d">지금 살 수 있는 차 <mark class="uc-mk">3대</mark>를 <mark class="uc-mk">실제 인수 비용</mark>으로 비교해 드립니다.<br>마음에 드는 차는 방문 전에 상태부터 확인해 드립니다.</p>'+
+  '<form id="urForm" class="feat-form" novalidate><fieldset class="uc-fs"><legend>3가지만 알려주세요</legend>'+
+  '<label>총예산 <em>*</em>'+sel('urBudget',['500만원 이하','500~1,000만원','1,000~1,500만원','1,500~2,000만원','2,000~3,000만원','3,000만원 이상'])+'</label>'+
+  '<p class="uc-l">주 사용 목적 <em>*</em></p>'+chips('urPurpose',['출퇴근','가족·아이','부모님 모시기','업무·영업','장거리 운행','첫 차·연습용','캠핑·짐이 많음'])+
+  '<label>지역 <em>*</em><input id="urRegion" maxlength="30" placeholder="예) 서울 강서구"></label>'+
+  '<p class="feat-msg" id="urErr1" role="alert"></p><button type="button" class="feat-go" id="urNext">다음 →</button></fieldset>'+
+  '<div id="urMore" hidden><fieldset class="uc-fs"><legend>조금 더 알려주시면 더 잘 골라요 <small>(선택)</small></legend>'+
+  '<label>원하는 조건을 편하게 적어주세요<textarea id="urMsg" rows="3" maxlength="1000" placeholder="예) 출퇴근하고 주말에는 부모님을 태워요. 주차가 편하고 수리비 부담이 적었으면 좋겠어요."></textarea></label>'+
+  '<details class="uc-want"><summary>원하는 차종이 있으면 적어주세요 <small>모르면 차종부터 제안해 드려요</small></summary>'+
+  '<div class="uc-g2"><label>브랜드'+sel('urBrand',['현대','기아','제네시스','KG모빌리티','르노코리아','쉐보레','BMW','벤츠','아우디','폭스바겐','볼보','렉서스','토요타','테슬라','미니','기타'])+'</label><label>차량명<input id="urModel" maxlength="60" placeholder="예) 그랜저, 쏘렌토"></label>'+
+  '<label>연식'+sel('urYear',['2024년 이후','2022~2023년','2020~2021년','2018~2019년','2015~2017년','2014년 이전','상관없음'])+'</label><label>주행거리'+sel('urKm',['3만km 이하','3~5만km','5~8만km','8~12만km','12만km 이상','상관없음'])+'</label></div>'+
+  '<p class="uc-l">색상</p>'+chips('urColor',['흰색','검정','회색','은색','파랑','빨강','기타','상관없음'])+'<p class="uc-l">사고정도</p>'+chips('urAcc',['무사고','단순교환(외판)','단순사고 OK','사고 상관없음'])+'</details></fieldset>'+
+  '<fieldset class="uc-fs"><legend>비교표를 받을 연락처</legend><div class="uc-g2"><label>이름 <em>*</em><input id="urName" maxlength="30" autocomplete="name"></label><label>연락처 (카카오톡) <em>*</em><input id="urTel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel"></label></div>'+
+  '<label>상담 가능 시간'+sel('urTime',['언제든 가능','오전 (9~12시)','오후 (12~18시)','저녁 (18시 이후)'])+'</label></fieldset>'+
+  '<label class="feat-ok"><input type="checkbox" id="urAgree"><span>상담을 위한 개인정보(이름, 연락처, 희망 차량 정보) 수집·이용에 동의합니다. 상담 목적으로만 쓰고 상담 종료 후 1년간 보관 후 파기합니다.</span></label>'+
+  '<label class="feat-ok"><input type="checkbox" id="urDealer"><span>[선택] 원하는 차량을 가진 중고차 딜러에게 내 이름·연락처·희망 차량 정보를 제공하는 데 동의합니다. (제공 전 딜러 상호를 다시 안내하고 확인받습니다. 딜러는 구매 상담에만 쓰고 3개월 후 파기합니다. 동의하지 않아도 상담은 가능합니다.)</span></label>'+
+  '<p class="feat-msg" id="urErr" role="alert"></p><button class="feat-go" type="submit">차 3대 추천받기 (무료)</button></div></form></section>'+
+  '<section class="uc-box uc-check" id="ucCheck"><h2 class="uc-t">🔍 무료 매물 확인</h2><p class="uc-sub">광고에서 본 그 차를 <mark class="uc-mk">더 싸게</mark> 구입하는 방법</p><p class="uc-d">인터넷에서 찾은 중고차의 광고 링크를 복사해 붙여넣으세요.<br>그 중고차가 <mark class="uc-mk">진짜 있는지</mark>, 있으면 <mark class="uc-mk">어느 딜러의 소유인지</mark> 모두 알려드립니다.</p>'+
+  '<form id="ukForm" class="feat-form" novalidate><input id="ukUrl" type="url" inputmode="url" autocomplete="off" placeholder="중고차 광고 링크를 붙여넣으세요 (https://...)" aria-label="중고차 광고 링크">'+
+  '<div id="ukMore" hidden><div class="uc-g2"><label>이름 <em>*</em><input id="ukName" maxlength="30" autocomplete="name"></label><label>연락처 <em>*</em><input id="ukTel" type="tel" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"></label></div>'+
+  '<label class="feat-ok"><input type="checkbox" id="ukAgree"><span>매물 확인 결과 안내를 위해 이름·연락처·광고 링크를 수집·이용하는 데 동의합니다. (보관: 안내 후 1년)</span></label></div>'+
+  '<p class="feat-msg" id="ukErr" role="alert"></p><button class="feat-go" type="submit">신청하기</button></form><p class="uc-patent">특허출원번호 제10-2026-0256440호</p></section>');
+  g('urNext').onclick=function(){var m=!g('urBudget').value?'총예산을 골라 주세요.':!rv('urPurpose')?'주 사용 목적을 골라 주세요.':!g('urRegion').value.trim()?'지역을 적어 주세요.':'';g('urErr1').textContent=m;if(m)return;g('urMore').hidden=false;this.hidden=true;g('urMsg').focus()};
+  g('urForm').onsubmit=function(e){e.preventDefault();if(g('urMore').hidden){g('urNext').click();return}
+   var v=function(i){return g(i).value.trim()},m=!v('urName')?'이름을 적어 주세요.':!okTel(v('urTel'))?'연락처를 010-0000-0000 형식으로 적어 주세요.':!g('urAgree').checked?'개인정보 수집·이용에 동의해 주세요.':'';g('urErr').textContent=m;if(m)return;
+   var r={id:'ur'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),budget:v('urBudget'),purpose:rv('urPurpose'),region:v('urRegion'),msg:v('urMsg'),brand:v('urBrand'),model:v('urModel'),year:v('urYear'),km:v('urKm'),color:rv('urColor'),acc:rv('urAcc'),name:v('urName'),tel:v('urTel'),time:v('urTime'),dealer:g('urDealer').checked};
+   saveTo(U1,'car114-used-reco',r).then(function(){g('urForm').outerHTML='<div class="feat-done"><div>✓</div><h2>신청이 접수되었습니다</h2><p>조건에 맞는 차를 딜러에게 직접 확인한 뒤, 지금 살 수 있는 차 3대 비교표를 <b>'+esc(r.tel)+'</b> 카카오톡으로 보내드립니다.</p></div>'})};
+  g('ukForm').onsubmit=function(e){e.preventDefault();var url=g('ukUrl').value.trim(),m=g('ukErr');
+   if(!/^https?:\/\/\S+\.\S+/.test(url)){m.textContent='중고차 광고 링크(https://로 시작)를 붙여넣어 주세요.';g('ukUrl').focus();return}
+   if(g('ukMore').hidden){g('ukMore').hidden=false;m.textContent='결과를 받을 이름과 연락처를 적어 주세요.';g('ukName').focus();return}
+   var v=function(i){return g(i).value.trim()};var bad=!v('ukName')?'이름을 적어 주세요.':!okTel(v('ukTel'))?'연락처를 010-0000-0000 형식으로 적어 주세요.':!g('ukAgree').checked?'개인정보 수집·이용에 동의해 주세요.':'';m.textContent=bad;if(bad)return;
+   var r={id:'uk'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),url:url.slice(0,500),name:v('ukName'),tel:v('ukTel')};
+   saveTo(U2,'car114-used-check',r).then(function(){g('ukForm').outerHTML='<div class="feat-done"><div>✓</div><h2>매물 확인 신청 완료</h2><p>그 차가 진짜 있는지, 어느 딜러 소유인지 확인해서 <b>'+esc(r.tel)+'</b>로 알려드릴게요.</p></div>'})}}
+ function admin2(){var a=g('admin');if(!a||a.classList.contains('hidden'))return;var anchor=g('ncAdmin')||g('preAdmin')||g('c114AdmBar')||a.querySelector('h1');if(!anchor)return;
+  var box=g('ucAdmin');if(!box){box=document.createElement('div');box.id='ucAdmin';anchor.insertAdjacentElement('afterend',box)}
+  var R={},C={};lget('car114-used-reco',[]).forEach(function(r){R[r.id]=r});Object.assign(R,ur);lget('car114-used-check',[]).forEach(function(r){C[r.id]=r});Object.assign(C,uc);
+  var L1=Object.values(R).sort(function(x,y){return y.at-x.at}),L2=Object.values(C).sort(function(x,y){return y.at-x.at}),d=function(t){return new Date(t).toLocaleDateString('ko-KR')};
+  var h='<div class="panel pre-adm"><h2>🚙 중고차 3대 추천 신청 <span>'+L1.length+'건</span></h2>'+(L1.length?'<div class="pre-tbl"><table class="ad-table"><thead><tr><th>신청일</th><th>예산·목적</th><th>지역</th><th>원하는 차</th><th>연락처</th><th>딜러 제공 동의</th></tr></thead><tbody>'+L1.slice(0,300).map(function(r){return '<tr><td>'+d(r.at)+'</td><td>'+esc(r.budget)+'<br>'+esc(r.purpose)+'</td><td>'+esc(r.region)+'</td><td>'+esc([r.brand,r.model,r.year,r.km,r.color,r.acc].filter(Boolean).join(' · '))+(r.msg?'<br><small>'+esc(r.msg)+'</small>':'')+'</td><td>'+esc(r.name)+'<br>'+esc(r.tel)+(r.time?'<br><small>'+esc(r.time)+'</small>':'')+'</td><td>'+(r.dealer?'동의':'-')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 신청이 없어요.</div>')+
+   '<h2 style="margin-top:18px">🔍 무료 매물 확인 신청 <span>'+L2.length+'건</span></h2>'+(L2.length?'<div class="pre-tbl"><table class="ad-table"><thead><tr><th>신청일</th><th>광고 링크</th><th>이름·연락처</th></tr></thead><tbody>'+L2.slice(0,300).map(function(r){return '<tr><td>'+d(r.at)+'</td><td><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.url.slice(0,60))+'</a></td><td>'+esc(r.name)+'<br>'+esc(r.tel)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 신청이 없어요.</div>')+'</div>';
+  if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
+ setInterval(admin2,1500);
+ function setup(){newcar();carbook();usedcar()}
  setup();setInterval(admin,1500);
  return{setup:setup};
 })();
@@ -5789,7 +5863,7 @@ window.SD=(function(){
   ['sd','🩺','셀프진단','1분 무료'],
   ['half','🔧','반값차수리','견적 요청'],
   ['newcar','🚘','신차 싸게 구입','견적 비교'],
-  ['usedcar','🚙','중고차 싸게 구입','다음카 ↗'],
+  ['usedcar','🚙','중고차 싸게 구입','3대 추천'],
   ['book','📒','차계부','무료'],
   ['ins','🛡️','보험비교','비교견적']];
  function soon(){if(window.C114_SOON){C114_SOON();return}var t=g('c114Soon');if(!t){t=document.createElement('div');t.id='c114Soon';t.setAttribute('role','alert');t.innerHTML='<b>🚧 준비중입니다</b><span>곧 열릴 서비스예요.</span>';document.body.appendChild(t)}t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1800)}
@@ -5798,7 +5872,7 @@ window.SD=(function(){
   if(!g('quickHome')){home.insertAdjacentHTML('afterbegin','<section id="quickHome" class="section quick-home" aria-labelledby="qhT"><h2 id="qhT">무엇을 도와드릴까요?</h2><p class="qh-sub">차 몰라도 괜찮아요. 필요한 것을 눌러 보세요.</p><div class="qh-grid">'+
    TILES.map(function(t){return '<button type="button" class="qh-tile qh-'+t[0]+'" data-k="'+t[0]+'"><span class="qh-ico" aria-hidden="true">'+t[1]+'</span><b>'+t[2]+'</b>'+(t[3]?'<small>'+t[3]+'</small>':'')+'</button>'}).join('')+'</div></section>');
    g('quickHome').addEventListener('click',function(e){var b=e.target.closest('.qh-tile');if(!b)return;var k=b.dataset.k;
-    if(k==='sd')open(true);else if(k==='half'){if(typeof show==='function')show('apply')}else if(k==='newcar'){if(typeof show==='function')show('newcar')}else if(k==='book'){if(typeof show==='function')show('carbook')}else if(k==='usedcar'){window.open('https://daumcar.net','_blank','noopener')}else if(k==='ins'){if(window.INS&&INS.open)INS.open('car');else{var h=g('insHome');if(h)h.scrollIntoView({behavior:'smooth'})}}else soon()})}
+    if(k==='sd')open(true);else if(k==='half'){if(typeof show==='function')show('apply')}else if(k==='newcar'){if(typeof show==='function')show('newcar')}else if(k==='book'){if(typeof show==='function')show('carbook')}else if(k==='usedcar'){if(typeof show==='function')show('usedcar')}else if(k==='ins'){if(window.INS&&INS.open)INS.open('car');else{var h=g('insHome');if(h)h.scrollIntoView({behavior:'smooth'})}}else soon()})}
   var sec2=g('diagSec');if(sec2&&!g('sdBack')){sec2.insertAdjacentHTML('afterbegin','<button type="button" id="sdBack" class="sd-back">← 처음 화면으로</button>');g('sdBack').onclick=back}
   var pg=g('publicGuides');
   if(pg&&!g('commCard')){pg.insertAdjacentHTML('beforebegin','<section id="commCard" class="section comm-card"><h2>🗣 커뮤니티</h2><p>내 차 고민을 나누고, 정비 후기와 꿀팁을 함께 보는 공간이에요.</p><div class="comm-row"><button type="button" class="comm-b">💬 차 고민 묻고 답하기</button><button type="button" class="comm-b">⭐ 정비 후기</button><button type="button" class="comm-b">💡 운전자 꿀팁</button></div><small>2027년 3월 정식 오픈과 함께 열려요.</small></section>');
