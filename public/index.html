@@ -4318,7 +4318,7 @@ if(hc&&panel){
  const wrap=document.createElement('div');wrap.id='homeDiag';
  hc.replaceWith(wrap);wrap.appendChild(panel);
  if(result)wrap.appendChild(result);
- const h=g('categorySelect')&&g('categorySelect').querySelector('h2');if(h)h.innerHTML='어떤 증상이 있나요?<small class="cat-sub">카테고리별 증상을 느낀 대로 체크하면 고장 부분을 추정할 수 있습니다</small>';
+ const h=g('categorySelect')&&g('categorySelect').querySelector('h2');if(h)h.innerHTML='어떤 증상이 있나요?';
 }
 // ② 서비스 안내 내용을 견적 요청 화면 위쪽으로 옮김
 const svc=g('services'),ap=g('apply');
