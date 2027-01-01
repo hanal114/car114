@@ -1172,6 +1172,51 @@ html:not(.sd-on) .sd-back{display:none}
 .comm-row{display:flex;flex-direction:column;gap:8px}
 .comm-b{min-height:50px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid #e6e1d6;background:#faf8f3;font-size:16px;font-weight:800;color:#13213a;cursor:pointer}
 .comm-card small{display:block;margin-top:10px;color:#8a7a55;font-weight:700}
+/* 새 화면 공통 */
+.feat-wrap{padding:18px 16px 24px!important;word-break:keep-all}
+.feat-badge{display:inline-block;background:#13213a;color:#f3d98f;font-weight:900;font-size:13.5px;padding:6px 12px;border-radius:999px;margin-bottom:10px}
+.feat-h{margin:0 0 8px;font-size:clamp(24px,6.6vw,30px);font-weight:900;color:#13213a;line-height:1.3}
+.feat-sub{margin:0 0 16px;color:#4a5468;font-size:15.5px;line-height:1.65}
+.feat-steps{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.feat-steps li{background:#f3f6fb;border-radius:12px;padding:12px 8px;text-align:center;font-size:13.5px;font-weight:800;color:#13213a;line-height:1.4}
+.feat-steps b{display:grid;place-items:center;width:28px;height:28px;margin:0 auto 6px;border-radius:50%;background:#c9a45c;color:#13213a}
+.feat-form label{display:block;font-weight:800;font-size:15px;margin:12px 0 0;color:#13213a}
+.feat-form label em{color:#b3261e;font-style:normal}.feat-form label small{color:#7a8499;font-weight:600}
+.feat-form input:not([type=checkbox]):not([type=radio]),.feat-form select,.feat-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:17px;padding:12px 13px;border:1.5px solid #cfd5df;border-radius:12px;background:#fff;font-family:inherit}
+.feat-form .feat-ok{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:13.5px;color:#4a5468;margin-top:16px;line-height:1.5}
+.feat-ok input{width:22px;height:22px;flex:none}
+.feat-msg{color:#b3261e;font-weight:700;font-size:14px;min-height:20px;margin:8px 0 0}
+.feat-go{width:100%;min-height:56px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3dfa6,#c9a45c);color:#13213a;font-size:18px;font-weight:900;cursor:pointer;margin-top:6px}
+.feat-done{text-align:center;padding:20px 6px}.feat-done div{font-size:48px}.feat-done p{color:#4a5468;line-height:1.6}
+/* 차계부 */
+.cb-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.cb-sum div{background:linear-gradient(160deg,#13213a,#1d2f52);color:#fff;border-radius:14px;padding:12px 8px;text-align:center}
+.cb-sum small{display:block;font-size:12.5px;color:#c9d2e3;margin-bottom:4px}.cb-sum b{font-size:clamp(14px,4.2vw,17px);font-weight:900;color:#f3d98f}
+.cb-oil{background:#eef8f2;border:1px solid #bfe3cd;border-radius:12px;padding:12px 14px;font-size:15px;color:#0e4f38;line-height:1.5;margin-bottom:10px}
+.cb-oil.warn{background:#fff1f1;border-color:#f3c2c2;color:#8a1f1f}.cb-oil.tip{background:#f7f5ef;border-color:#e6e1d6;color:#5b5240}
+.cb-oil small{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+.cb-bars{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.cb-bar{display:grid;grid-template-columns:96px 1fr;gap:2px 8px;align-items:center;font-size:13.5px}
+.cb-bar span{font-weight:800;color:#13213a}.cb-bar i{display:block;height:10px;border-radius:6px;background:#c9a45c}.cb-bar b{grid-column:2;font-size:12.5px;color:#5b6477;font-weight:700}
+.cb-lab{margin:16px 0 8px;font-weight:800;font-size:15px}
+.cb-cats{display:flex;flex-wrap:wrap;gap:7px}
+.cb-cat input{position:absolute;opacity:0;pointer-events:none}
+.cb-cat span{display:inline-flex;align-items:center;min-height:42px;padding:8px 12px;border-radius:999px;border:1.5px solid #d5dae3;background:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
+.cb-cat input:checked+span{background:#13213a;border-color:#13213a;color:#f3d98f}
+.cb-cat input:focus-visible+span{outline:3px solid #4fb3ff}
+.cb-form .cb-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cb-mh{display:flex;justify-content:space-between;margin:20px 0 8px;font-size:16px;color:#13213a}.cb-mh span{color:#9a6b12}
+.cb-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cb-items li{display:grid;grid-template-columns:36px 1fr auto 40px;align-items:center;gap:8px;background:#fff;border:1px solid #e6e1d6;border-radius:12px;padding:10px}
+.cb-i{font-size:22px;text-align:center}.cb-items b{display:block;font-size:15px}.cb-items small{font-size:12.5px;color:#7a8499}
+.cb-items strong{font-size:15px;color:#13213a}
+.cb-items button{width:40px;height:40px;border:0;border-radius:50%;background:#f1f3f7;color:#5b6477;cursor:pointer}
+.cb-empty{color:#7a8499;text-align:center;padding:16px 0}
+.cb-csv{margin-top:14px;min-height:46px;width:100%;border:1px solid #d5dae3;background:#fff;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+.qh-usedcar small{background:#fff3c4;color:#7a5a00}
+.feat-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
+.feat-back{display:flex!important;width:fit-content}
+.cb-csv{color:#13213a!important;background:#fff!important}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5645,6 +5690,80 @@ window.PRE=(function(){
 })();
 
 </script><script>
+/* 새 화면: 신차 싸게 구입(견적 요청) · 차계부(내 휴대폰에 저장) */
+window.FEAT=(function(){
+ function g(id){return document.getElementById(id)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ var won=function(n){return (Math.round(Number(n)||0)).toLocaleString('ko-KR')+'원'};
+ var db=null,ncRemote=null,NCOL='ops/main/newcarApps',NLK='car114-newcar-apps';
+ (async function(){try{if(!window.claude||typeof claude.use!=='function')return;db=await claude.use('db');if(!db)return;db.collection(NCOL).onSnapshot(function(s){ncRemote=s.docs.map(function(d){return d.data()}).filter(Boolean);admin()},function(){})}catch(e){}})();
+ function lget(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}}
+ function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ function page(id,html){if(g(id))return;var m=document.querySelector('main.container')||document.body;var d=document.createElement('div');d.className='page hidden feat-page';d.id=id;d.innerHTML='<div class="section feat-wrap"><button type="button" class="feat-back">← 처음 화면으로</button>'+html+'</div>';m.appendChild(d);d.querySelector('.feat-back').onclick=function(){if(history.state&&history.state.c114===id)history.back();else show('home')}}
+ /* ── 신차 싸게 구입 ── */
+ var BR=['현대','기아','제네시스','쉐보레','르노코리아','KG모빌리티','BMW','벤츠','아우디','볼보','테슬라','렉서스·토요타','기타'];
+ function newcar(){page('newcar','<span class="feat-badge">🚘 신차</span><h1 class="feat-h">신차, 발품 없이 싸게 사세요</h1><p class="feat-sub">원하는 차를 남기면 여러 판매처의 <b>할인·프로모션 견적</b>을 비교해서 알려드려요. 견적 비교는 무료이고, 사지 않아도 괜찮아요.</p>'+
+  '<ol class="feat-steps"><li><b>1</b>원하는 차 남기기</li><li><b>2</b>여러 판매처 견적 비교</li><li><b>3</b>가장 좋은 조건 안내</li></ol>'+
+  '<form id="ncForm" class="feat-form" novalidate><label>브랜드 <em>*</em><select id="ncBrand" required><option value="">골라 주세요</option>'+BR.map(function(b){return '<option>'+b+'</option>'}).join('')+'</select></label>'+
+  '<label>차종·트림 <em>*</em><input id="ncModel" placeholder="예: 그랜저 하이브리드 익스클루시브" required></label>'+
+  '<label>언제 사실 건가요?<select id="ncWhen"><option>1개월 안</option><option>3개월 안</option><option>6개월 안</option><option>아직 알아보는 중</option></select></label>'+
+  '<label>사는 지역 <em>*</em><input id="ncArea" placeholder="예: 경기 수원시" required></label>'+
+  '<label>연락처 <em>*</em><input id="ncTel" type="tel" inputmode="tel" placeholder="010-0000-0000" required></label>'+
+  '<label>궁금한 점 <small>(선택)</small><textarea id="ncMemo" rows="3" placeholder="예: 색상은 흰색, 선루프 원해요"></textarea></label>'+
+  '<label class="feat-ok"><input type="checkbox" id="ncAgree"><span>견적 안내 연락을 위해 연락처·차종·지역을 수집·이용하는 데 동의합니다. (보관: 상담 종료 후 1년)</span></label>'+
+  '<p class="feat-msg" id="ncMsg" role="alert"></p><button class="feat-go" type="submit">무료 견적 비교 신청</button></form>');
+  g('ncForm').onsubmit=function(e){e.preventDefault();var v=function(i){return g(i).value.trim()},m=g('ncMsg');
+   var bad=!v('ncBrand')?['ncBrand','브랜드를 골라 주세요.']:!v('ncModel')?['ncModel','차종을 적어 주세요.']:!v('ncArea')?['ncArea','사는 지역을 적어 주세요.']:!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(v('ncTel'))?['ncTel','연락처를 010-0000-0000 형식으로 적어 주세요.']:!g('ncAgree').checked?['ncAgree','개인정보 수집·이용에 동의해 주세요.']:null;
+   if(bad){m.textContent=bad[1];g(bad[0]).focus();return}
+   var r={id:'nc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),brand:v('ncBrand'),model:v('ncModel'),when:v('ncWhen'),area:v('ncArea'),tel:v('ncTel'),memo:v('ncMemo')};
+   var l=lget(NLK,[]);l.unshift(r);lset(NLK,l.slice(0,100));
+   (db?db.collection(NCOL).doc(r.id).set(r):Promise.resolve()).catch(function(){}).then(function(){g('ncForm').outerHTML='<div class="feat-done"><div>✅</div><h2>견적 비교 신청 완료!</h2><p><b>'+esc(r.brand+' '+r.model)+'</b> 견적을 비교해서 <b>'+esc(r.tel)+'</b>로 연락드릴게요.</p><button type="button" class="feat-go" onclick="show(\'home\')">처음 화면으로</button></div>'})}}
+ /* ── 차계부 ── */
+ var CB='car114-carbook',CATS=[['fuel','⛽','주유·충전'],['oil','🛢️','엔진오일'],['repair','🔧','정비·수리'],['ins','🛡️','보험·세금'],['wash','🧽','세차'],['park','🅿️','주차·통행료'],['etc','📦','기타']];
+ var CM={};CATS.forEach(function(c){CM[c[0]]=c});
+ function cbGet(){return lget(CB,{items:[],oilKm:10000})}
+ function cbSet(d){lset(CB,d)}
+ function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+ function carbook(){page('carbook','<span class="feat-badge">📒 차계부</span><h1 class="feat-h">내 차에 쓴 돈, 한눈에</h1><p class="feat-sub">주유·정비·보험비를 적어 두면 한 달·한 해 합계와 엔진오일 교환 시기를 알려드려요. <b>기록은 이 휴대폰에만 저장</b>돼요.</p><div id="cbSum"></div>'+
+  '<form id="cbForm" class="feat-form cb-form" novalidate><p class="cb-lab">어디에 썼나요?</p><div class="cb-cats">'+CATS.map(function(c,i){return '<label class="cb-cat"><input type="radio" name="cbCat" value="'+c[0]+'"'+(i===0?' checked':'')+'><span>'+c[1]+' '+c[2]+'</span></label>'}).join('')+'</div>'+
+  '<div class="cb-row"><label>날짜<input id="cbDate" type="date"></label><label>금액(원) <em>*</em><input id="cbAmt" type="text" inputmode="numeric" placeholder="예: 65000"></label></div>'+
+  '<div class="cb-row"><label>주행거리(km) <small>(선택)</small><input id="cbKm" type="text" inputmode="numeric" placeholder="예: 52300"></label><label>메모 <small>(선택)</small><input id="cbMemo" placeholder="예: ○○주유소"></label></div>'+
+  '<p class="feat-msg" id="cbMsg" role="alert"></p><button class="feat-go" type="submit">＋ 기록하기</button></form><div id="cbList"></div>');
+  g('cbDate').value=today();
+  ['cbAmt','cbKm'].forEach(function(i){g(i).addEventListener('input',function(){var n=this.value.replace(/[^\d]/g,'');this.value=n?Number(n).toLocaleString('ko-KR'):''})});
+  g('cbForm').onsubmit=function(e){e.preventDefault();var amt=Number(g('cbAmt').value.replace(/[^\d]/g,'')),km=Number(g('cbKm').value.replace(/[^\d]/g,''))||0,cat=(document.querySelector('input[name=cbCat]:checked')||{}).value||'etc';
+   if(!amt){g('cbMsg').textContent='금액을 적어 주세요.';g('cbAmt').focus();return}g('cbMsg').textContent='';
+   var d=cbGet();d.items.unshift({id:Date.now().toString(36),date:g('cbDate').value||today(),cat:cat,amt:amt,km:km,memo:g('cbMemo').value.trim()});cbSet(d);
+   g('cbAmt').value='';g('cbKm').value='';g('cbMemo').value='';cbPaint()};
+  g('cbList').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(b&&confirm('이 기록을 지울까요?')){var d=cbGet();d.items=d.items.filter(function(x){return x.id!==b.dataset.del});cbSet(d);cbPaint()}
+   if(e.target.closest('.cb-csv'))csv()});
+  cbPaint()}
+ function cbPaint(){var d=cbGet(),it=d.items.slice().sort(function(a,b){return b.date.localeCompare(a.date)||(b.id>a.id?1:-1)}),ym=today().slice(0,7),y=ym.slice(0,4);
+  var mon=it.filter(function(x){return x.date.slice(0,7)===ym}),yr=it.filter(function(x){return x.date.slice(0,4)===y});
+  var sum=function(a){return a.reduce(function(s,x){return s+x.amt},0)};
+  var kmMax=it.reduce(function(m,x){return Math.max(m,x.km||0)},0);
+  var lastOil=it.filter(function(x){return x.cat==='oil'&&x.km}).sort(function(a,b){return b.km-a.km})[0];
+  var oil='';if(lastOil){var left=lastOil.km+(d.oilKm||10000)-kmMax;oil='<div class="cb-oil '+(left<=1000?'warn':'')+'">🛢️ 엔진오일 '+(left<=0?'<b>교환할 때가 지났어요</b> ('+Math.abs(left).toLocaleString()+'km 초과)':'다음 교환까지 <b>'+left.toLocaleString()+'km</b> 남았어요')+'<small>마지막 교환 '+lastOil.km.toLocaleString()+'km · '+(d.oilKm||10000).toLocaleString()+'km마다 교환 기준</small></div>'}
+  else oil='<div class="cb-oil tip">🛢️ 엔진오일을 갈 때 <b>주행거리와 함께</b> 기록하면 다음 교환 시기를 알려드려요.</div>';
+  var byCat={};yr.forEach(function(x){byCat[x.cat]=(byCat[x.cat]||0)+x.amt});var ys=sum(yr)||1;
+  g('cbSum').innerHTML='<div class="cb-sum"><div><small>'+Number(ym.slice(5))+'월 지출</small><b>'+won(sum(mon))+'</b></div><div><small>'+y+'년 지출</small><b>'+won(sum(yr))+'</b></div><div><small>최근 주행거리</small><b>'+(kmMax?kmMax.toLocaleString()+'km':'-')+'</b></div></div>'+oil+
+   (yr.length?'<div class="cb-bars">'+CATS.filter(function(c){return byCat[c[0]]}).sort(function(a,b){return byCat[b[0]]-byCat[a[0]]}).map(function(c){var p=Math.round(byCat[c[0]]/ys*100);return '<div class="cb-bar"><span>'+c[1]+' '+c[2]+'</span><i style="width:'+Math.max(p,3)+'%"></i><b>'+won(byCat[c[0]])+' · '+p+'%</b></div>'}).join('')+'</div>':'');
+  var groups={};it.forEach(function(x){(groups[x.date.slice(0,7)]=groups[x.date.slice(0,7)]||[]).push(x)});
+  g('cbList').innerHTML=it.length?Object.keys(groups).map(function(k){return '<h3 class="cb-mh">'+k.slice(0,4)+'년 '+Number(k.slice(5))+'월 <span>'+won(sum(groups[k]))+'</span></h3><ul class="cb-items">'+groups[k].map(function(x){var c=CM[x.cat]||CM.etc;return '<li><span class="cb-i">'+c[1]+'</span><div><b>'+c[2]+'</b><small>'+x.date.slice(5).replace('-','/')+(x.km?' · '+x.km.toLocaleString()+'km':'')+(x.memo?' · '+esc(x.memo):'')+'</small></div><strong>'+won(x.amt)+'</strong><button type="button" data-del="'+x.id+'" aria-label="지우기">✕</button></li>'}).join('')+'</ul>'}).join('')+'<button type="button" class="cb-csv">📥 엑셀(CSV)로 내보내기</button>':'<p class="cb-empty">아직 기록이 없어요. 위에서 첫 기록을 남겨 보세요.</p>'}
+ function csv(){var it=cbGet().items;var rows=[['날짜','분류','금액','주행거리','메모']].concat(it.map(function(x){return[x.date,(CM[x.cat]||CM.etc)[2],x.amt,x.km||'',x.memo||'']}));
+  var t='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var u=URL.createObjectURL(new Blob([t],{type:'text/csv'}));var a=document.createElement('a');a.href=u;a.download='차계부-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
+ /* ── 관리자: 신차 견적 신청 ── */
+ function admin(){var a=g('admin');if(!a||a.classList.contains('hidden'))return;var anchor=g('preAdmin')||g('c114AdmBar')||a.querySelector('h1');if(!anchor)return;
+  var box=g('ncAdmin');if(!box){box=document.createElement('div');box.id='ncAdmin';anchor.insertAdjacentElement('afterend',box)}
+  var m={};lget(NLK,[]).forEach(function(r){m[r.id]=r});(ncRemote||[]).forEach(function(r){if(r&&r.id)m[r.id]=r});var L=Object.values(m).sort(function(x,y){return y.at-x.at});
+  var h='<div class="panel pre-adm"><h2>🚘 신차 견적 비교 신청 <span>'+L.length+'건</span></h2>'+(L.length?'<div class="pre-tbl"><table class="ad-table"><thead><tr><th>신청일</th><th>차종</th><th>구매 시기</th><th>지역</th><th>연락처</th><th>메모</th></tr></thead><tbody>'+L.slice(0,300).map(function(r){return '<tr><td>'+new Date(r.at).toLocaleDateString('ko-KR')+'</td><td>'+esc(r.brand+' '+r.model)+'</td><td>'+esc(r.when)+'</td><td>'+esc(r.area)+'</td><td>'+esc(r.tel)+'</td><td>'+esc(r.memo)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 신청이 없어요.</div>')+'</div>';
+  if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
+ function setup(){newcar();carbook()}
+ setup();setInterval(admin,1500);
+ return{setup:setup};
+})();
+
+</script><script>
 /* 첫 화면 단순화: 6개 아이콘 → 각 서비스. 셀프진단을 누르면 진단 화면, 뒤로 가기로 첫 화면 */
 window.SD=(function(){
  function g(id){return document.getElementById(id)}
@@ -5652,17 +5771,17 @@ window.SD=(function(){
  var TILES=[
   ['sd','🩺','셀프진단','1분 무료'],
   ['half','🔧','반값차수리','견적 요청'],
-  ['newcar','🚘','신차 싸게 구입',''],
-  ['usedcar','🚙','중고차 싸게 구입',''],
-  ['book','📒','차계부',''],
-  ['ins','🛡️','보험비교','']];
+  ['newcar','🚘','신차 싸게 구입','견적 비교'],
+  ['usedcar','🚙','중고차 싸게 구입','다음카 ↗'],
+  ['book','📒','차계부','무료'],
+  ['ins','🛡️','보험비교','비교견적']];
  function soon(){if(window.C114_SOON){C114_SOON();return}var t=g('c114Soon');if(!t){t=document.createElement('div');t.id='c114Soon';t.setAttribute('role','alert');t.innerHTML='<b>🚧 준비중입니다</b><span>곧 열릴 서비스예요.</span>';document.body.appendChild(t)}t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1800)}
  function setup(){var home=g('home');if(!home)return;
   var hd=g('homeDiag')||g('categorySelect');var sec=hd&&hd.closest('#home > *');if(sec&&!sec.id)sec.id='diagSec';
   if(!g('quickHome')){home.insertAdjacentHTML('afterbegin','<section id="quickHome" class="section quick-home" aria-labelledby="qhT"><h2 id="qhT">무엇을 도와드릴까요?</h2><p class="qh-sub">차 몰라도 괜찮아요. 필요한 것을 눌러 보세요.</p><div class="qh-grid">'+
    TILES.map(function(t){return '<button type="button" class="qh-tile qh-'+t[0]+'" data-k="'+t[0]+'"><span class="qh-ico" aria-hidden="true">'+t[1]+'</span><b>'+t[2]+'</b>'+(t[3]?'<small>'+t[3]+'</small>':'')+'</button>'}).join('')+'</div></section>');
    g('quickHome').addEventListener('click',function(e){var b=e.target.closest('.qh-tile');if(!b)return;var k=b.dataset.k;
-    if(k==='sd')open(true);else if(k==='half'){if(typeof show==='function')show('apply')}else if(k==='ins'){if(window.INS&&INS.open)INS.open('car');else{var h=g('insHome');if(h)h.scrollIntoView({behavior:'smooth'})}}else soon()})}
+    if(k==='sd')open(true);else if(k==='half'){if(typeof show==='function')show('apply')}else if(k==='newcar'){if(typeof show==='function')show('newcar')}else if(k==='book'){if(typeof show==='function')show('carbook')}else if(k==='usedcar'){window.open('https://daumcar.net','_blank','noopener')}else if(k==='ins'){if(window.INS&&INS.open)INS.open('car');else{var h=g('insHome');if(h)h.scrollIntoView({behavior:'smooth'})}}else soon()})}
   var sec2=g('diagSec');if(sec2&&!g('sdBack')){sec2.insertAdjacentHTML('afterbegin','<button type="button" id="sdBack" class="sd-back">← 처음 화면으로</button>');g('sdBack').onclick=back}
   var pg=g('publicGuides');
   if(pg&&!g('commCard')){pg.insertAdjacentHTML('beforebegin','<section id="commCard" class="section comm-card"><h2>🗣 커뮤니티</h2><p>내 차 고민을 나누고, 정비 후기와 꿀팁을 함께 보는 공간이에요.</p><div class="comm-row"><button type="button" class="comm-b">💬 차 고민 묻고 답하기</button><button type="button" class="comm-b">⭐ 정비 후기</button><button type="button" class="comm-b">💡 운전자 꿀팁</button></div><small>2027년 3월 정식 오픈과 함께 열려요.</small></section>');
