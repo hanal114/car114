@@ -6045,8 +6045,8 @@ window.NX=(function(){
    m={causes:cs,base:base,ex:by,hi:5.3,mid:2.3};
    /* 점프선 연결해야만 시동이 걸림: 다시 걸 때도 점프가 필요한지 먼저 물어 발전기와 배터리·암전류를 가름 */
    if(/^점프선 연결해야만 시동이 걸림/.test(sym)){var K=function(re){return Object.keys(cs).find(function(k){return re.test(cs[k].n)})},ga=K(/발전기/),ba=K(/배터리/),dr=K(/소모|암전류/),y={},no={};
-    if(ga){y[ga]=4;no[ga]=-3}if(ba){y[ba]=1;no[ba]=2}if(dr){y[dr]=-2;no[dr]=2}
-    base.unshift({k:'qjump',q:'시동 끈 후 다시 시동 걸 때도 점프선을 연결해야 하나요?',tip:'확인 방법: 점프로 시동을 걸고 10분 이상 달린 뒤, 시동을 껐다가 바로 다시 걸어 보세요.',yn:1,o:[['y','예',y],['n','아니요',no],['u','모르겠어요',{}]]})}}
+    if(ga){no[ga]=4;y[ga]=-3}if(ba){no[ba]=1;y[ba]=2}if(dr){no[dr]=-2;y[dr]=2}
+    base.unshift({k:'qjump2',q:'점프로 시동 걸고 10분 이상 달린 후, 점프선 없이 시동 걸면 걸리나요?',tip:'확인 방법: 다시 안 걸릴 수 있으니 점프선을 챙긴 채로 해 보세요.',yn:1,o:[['y','예',y],['n','아니요',no],['u','모르겠어요',{}]]})}}
   var ck=(window.RISK_CHECKS?RISK_CHECKS(sym):[]),QD=window.QDUP;m.auto=0;
   var so=[];ck.forEach(function(x,i){if(QD&&QD.restated(sym,x[0])){m.auto=Math.max(m.auto,x[1]);return}so.push(['s'+i,SAFE[x[0]]||x[0],m.brake?HYD[i]:{},x[1]])});
   if(o.risk==='긴급'||MIN3.test(sym))m.auto=Math.max(m.auto,3);if(MIN4.test(sym))m.auto=4;
