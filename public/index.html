@@ -1217,6 +1217,10 @@ html:not(.sd-on) .sd-back{display:none}
 .feat-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
 .feat-back{display:flex!important;width:fit-content}
 .cb-csv{color:#13213a!important;background:#fff!important}
+/* 첫 화면: 아이콘 6개 + 영업 파트너·제휴 + 자동차 정보 + 오토가이드만 */
+header.top{display:none!important}
+html:not(.sd-on) #home > *:not(#quickHome):not(#salesRecruit):not(#publicGuides):not(#agPromo){display:none!important}
+.pg-back{display:flex;width:fit-content;align-items:center;min-height:44px;margin:12px 0 12px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5788,6 +5792,10 @@ window.SD=(function(){
    g('commCard').addEventListener('click',function(e){if(e.target.closest('.comm-b'))soon()})}
   /* 정보 묶음을 맨 아래쪽에: 커뮤니티 → 정보 → 오토가이드 */
   var ag=g('agPromo');if(pg&&ag&&pg.nextElementSibling!==ag)pg.insertAdjacentElement('afterend',ag);
+  var qh=g('quickHome'),sr=g('salesRecruit');if(qh&&sr&&qh.nextElementSibling!==sr)qh.insertAdjacentElement('afterend',sr);
+  if(sr&&pg&&sr.nextElementSibling!==pg&&!root.classList.contains('sd-on')){var d=g('diagSec');/* 진단 화면은 숨겨져 있어 위치 무관 */sr.insertAdjacentElement('afterend',pg);var ag2=g('agPromo');if(ag2)pg.insertAdjacentElement('afterend',ag2)}
+  /* 다른 화면마다 '처음 화면으로' 버튼 */
+  document.querySelectorAll('.page').forEach(function(pgEl){if(pgEl.id==='home'||pgEl.id==='admin'||pgEl.querySelector('.feat-back,.pg-back'))return;var b=document.createElement('button');b.type='button';b.className='pg-back';b.textContent='← 처음 화면으로';b.onclick=function(){var st=history.state||{};if(st.c114&&st.c114!=='home')history.back();else show('home')};pgEl.insertBefore(b,pgEl.firstChild)});
  }
  function isOn(){return root.classList.contains('sd-on')}
  function on(v){root.classList.toggle('sd-on',!!v)}
