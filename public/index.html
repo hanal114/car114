@@ -6067,7 +6067,12 @@ window.NX=(function(){
   L.forEach(function(q){opts(q).forEach(function(x){if(x[0]!=='none')Object.keys(x[2]||{}).forEach(function(k){if(x[2][k]>0)hit[k]=1})})});
   var c=Object.keys(s).filter(function(k){return hit[k]}).sort(function(a,b){return s[b]-s[a]}).slice(0,2);
   for(var i=0;i<c.length;i++){var k=c[i],C=M.causes[k],V=C.vq||SVC.dedupe((window.VERIFY||{})[C.v]||[],L.concat(out).map(function(q){return q.q})),y=0,n=0,all=true;
-   V.forEach(function(v,j){var w={},z={};w[k]=1.5;z[k]=-1.5;var q={k:'v'+k+j,v:k,q:v[0],tip:v[1]?'확인 방법: '+v[1]:'',yn:1,o:[['y','예',w],['n','아니요',z],['u','모르겠어요',{}]]};out.push(q);var a=A[q.k];if(!a)all=false;else if(a==='y')y++;else if(a==='n')n++});
+   /* 검증 질문과 같은 질문에 이미 답했으면 그 답을 검증에 씀 (다시 묻지 않음) */
+   if(!C.vq&&!window.NX_NOSKIP){var QD=window.QDUP,sy=(typeof lastDiagnosis!=='undefined'&&lastDiagnosis&&lastDiagnosis.symptom)||M.sym,done0=L.concat(out).filter(function(q){return q.yn&&A[q.k]});
+    ((window.VERIFY||{})[C.v]||[]).forEach(function(v){if(V.some(function(x){return x[0]===v[0]}))return;if(QD&&QD.restated(sy,v[0])){y++;return}
+     var m=done0.find(function(q){return !SVC.dedupe([v],[q.q]).length&&SVC.dedupe([v],[]).length});if(m){if(A[m.k]==='y')y++;else if(A[m.k]==='n')n++}})}
+   var lock=function(){var rm=V.length-jj;return !window.NX_NOSKIP&&y>=2&&y/(y+n+rm)>=2/3},jj=0;
+   for(;jj<V.length&&!lock();jj++){var v=V[jj],w={},z={};w[k]=1.5;z[k]=-1.5;var q={k:'v'+k+jj,v:k,q:v[0],tip:v[1]?'확인 방법: '+v[1]:'',yn:1,o:[['y','예',w],['n','아니요',z],['u','모르겠어요',{}]]};out.push(q);var a=A[q.k];if(!a)all=false;else if(a==='y')y++;else if(a==='n')n++}
    if(!all)break;var gr=SVC.grade(y,n);if(gr==='불일치')gr=AGAIN;tried.push({k:k,g:gr,y:y,n:n});if(gr!==AGAIN)break}
   return{q:out,t:tried}}
  function list(){var F=fwd(),L=F.concat(ver(F).q);if(M.safe)L.push(M.safe);return L}
@@ -6172,7 +6177,7 @@ window.NX=(function(){
    g('nxFix').addEventListener('click',function(e){var b=e.target.closest('[data-fix]');if(b)fix(b.dataset.fix)})}
   fixCard()}
  place();setTimeout(place,900);setTimeout(place,2600);
- return{reset:reset,rank:function(){return rank()},level:function(){return level()},model:function(){return M},list:function(){return list()},answers:function(){return A},place:place};
+ return{reset:reset,tried:function(){return M&&done()?ver(fwd()).t:[]},rank:function(){return rank()},level:function(){return level()},model:function(){return M},list:function(){return list()},answers:function(){return A},place:place};
 })();
 </script>
 </body></html>
