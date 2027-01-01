@@ -1218,7 +1218,7 @@ html:not(.sd-on) .sd-back{display:none}
 .feat-back{display:flex!important;width:fit-content}
 .cb-csv{color:#13213a!important;background:#fff!important}
 /* 첫 화면: 아이콘 6개 + 영업 파트너·제휴 + 자동차 정보 + 오토가이드만 */
-header.top{display:none!important}
+header.top .brand-tagline{display:none!important}
 html:not(.sd-on) #home > *:not(#quickHome):not(#salesRecruit):not(#publicGuides):not(#agPromo){display:none!important}
 .pg-back{display:flex;width:fit-content;align-items:center;min-height:44px;margin:12px 0 12px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
 /* 접는 정보 카드 */
@@ -5829,6 +5829,9 @@ window.SD=(function(){
  window.addEventListener('popstate',function(ev){var s=ev.state||{};var st=s.step||'';var sd=s.c114==='diagnosis'||st==='sd'||st==='detail'||st==='result';
   if(s.base||!sd){if((s.c114||'home')==='home')on(false)}else on(true)});
  setup();setTimeout(setup,800);setTimeout(setup,2500);
+ /* 처음 열 때 화면이 저절로 내려가지 않게 맨 위로 */
+ var touched=false;['touchstart','wheel','keydown','mousedown'].forEach(function(ev){window.addEventListener(ev,function(){touched=true},{once:true,passive:true})});
+ [200,900,2000,3200].forEach(function(t){setTimeout(function(){if(!touched&&!root.classList.contains('sd-on')&&(!location.hash||location.hash==='#home'))window.scrollTo(0,0)},t)});
  return{open:open,back:back,on:on};
 })();
 
