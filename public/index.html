@@ -1162,7 +1162,7 @@ html.sd-on #quickHome{display:none!important}
 .qh-ico{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;font-size:32px;background:#f3f6fb}
 .qh-tile b{font-size:clamp(14px,3.9vw,16px);font-weight:900;line-height:1.25;text-align:center}
 .qh-tile small{font-size:12px;font-weight:800;color:#9a6b12;background:#fbf3df;padding:2px 8px;border-radius:999px}
-.qh-sd{background:linear-gradient(160deg,#13213a,#1f3358);border:0;color:#fff}.qh-sd .qh-ico{background:rgba(255,255,255,.12)}.qh-sd small{background:#c9a45c;color:#13213a}
+.qh-sd .qh-ico{background:#e8f6f4}
 .qh-half .qh-ico{background:#fff3e6}.qh-newcar .qh-ico{background:#eaf2ff}.qh-usedcar .qh-ico{background:#e9f7f0}.qh-book .qh-ico{background:#f4efff}.qh-ins .qh-ico{background:#fff0f0}
 .comm-card{padding:20px 16px!important;word-break:keep-all}
 .comm-card h2{margin:0 0 6px;font-size:21px;font-weight:900}
@@ -3009,7 +3009,7 @@ const LV={4:{t:'매우 위험',s:'운행 중단 · 견인',d:'화재·제동 불
  2:{t:'주의',s:'안전 확인 후 정비 예약',d:'당장 위험하지는 않지만 미루면 수리비가 커질 수 있어요. 아래 안전 확인에 답하고 정비를 예약하세요.'},
  1:{t:'일반',s:'일반 정비 예약',d:'안전에 직접적인 영향은 적어요. 편한 날 정비를 예약하세요.'}};
 let cur=null;
-function level(){if(!cur)return 0;let l=cur.base;cur.q.forEach((x,i)=>{if(cur.a[i]==='y')l=Math.max(l,x[1])});return l}
+function level(){if(!cur)return 0;if(cur.force)return cur.force;let l=cur.base;cur.q.forEach((x,i)=>{if(cur.a[i]==='y')l=Math.max(l,x[1])});return l}
 function save(){try{const l=level();sessionStorage.setItem('car114-risk',JSON.stringify({level:l,name:cur.name,t:LV[l].t,at:Date.now()}))}catch(e){}}
 function html(){const l=level(),v=LV[l];
  return `<div id="riskBox" class="rk rk-${l}" role="region" aria-label="위험도 판정"><div class="rk-head"><span class="rk-lv">위험도 ${l}단계</span><b>${v.t}</b><span class="rk-s">${v.s}</span></div>
@@ -3026,15 +3026,15 @@ const res=g('result');if(res)new MutationObserver(()=>{if(cur&&!g('riskBox'))pla
 function tow(){show('dispatch');setTimeout(()=>{try{if(window.D&&D.pick)D.pick('delivery')}catch(e){}const s=g('dSafe');if(s){s.value='no';s.dispatchEvent(new Event('change'))}const f=g('dRideForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});if(typeof notify==='function')notify('견인으로 접수돼요. 출발지(차량 위치)와 도착지를 입력하세요.')},80)}
 /* 견적 요청에 위험도 기록 */
 if(typeof putOrders==='function'){const _po=putOrders;putOrders=function(v){try{const prev=new Set(getOrders().map(o=>o.id));let k=null;try{k=JSON.parse(sessionStorage.getItem('car114-risk')||'null')}catch(e){}
- if(k&&Date.now()-k.at<6*3600e3)(v||[]).forEach(o=>{if(o&&!prev.has(o.id)&&o.service==='일반 정비'&&!o.risk){o.risk={level:k.level,t:k.t,name:k.name};if(k.level>=3&&typeof o.memo==='string')o.memo='[위험도 '+k.level+'단계 '+k.t+' · 견인 권장] '+o.memo}})}catch(e){}return _po(v)}}
+ if(k&&Date.now()-k.at<6*3600e3)(v||[]).forEach(o=>{if(o&&!prev.has(o.id)&&o.service==='일반 정비'&&!o.risk){o.risk={level:k.level,t:k.t,name:k.name};if(k.level>=4&&typeof o.memo==='string')o.memo='[점검 전 운전 자제 · 차량 이동 방법 확인 필요] '+o.memo}})}catch(e){}return _po(v)}}
 /* 탁송 화면: 운행 가능 여부 */
 (function(){const f=g('dRideForm');if(!f||g('dSafe'))return;const fare=f.querySelector('.d-fare');
  const box=document.createElement('div');box.className='field rk-safe';box.innerHTML='<label for="dSafe">차가 스스로 안전하게 달릴 수 있나요?</label><select id="dSafe"><option value="yes">예, 정상 주행할 수 있어요</option><option value="no">아니요 (연기·제동 이상·경고등 등)</option><option value="unsure">잘 모르겠어요</option></select><p class="d-hint" id="dSafeHint">아니요·잘 모르겠어요를 고르면 일반 탁송기사를 보내지 않고 본사가 견인으로 연결해요.</p>';
  if(fare)fare.before(box);else f.prepend(box);
  const sync=()=>{const t=g('dSafe').value!=='yes';f.classList.toggle('rk-towmode',t);const h=g('dSafeHint');if(h)h.innerHTML=t?'🚨 <b>견인으로 접수돼요.</b> 일반 탁송기사는 배정하지 않고, 견인 요금은 거리·차종에 따라 본사가 따로 안내해요.':'아니요·잘 모르겠어요를 고르면 일반 탁송기사를 보내지 않고 본사가 견인으로 연결해요.'};
  g('dSafe').addEventListener('change',sync);sync();
- let k=null;try{k=JSON.parse(sessionStorage.getItem('car114-risk')||'null')}catch(e){}if(k&&k.level>=3&&Date.now()-k.at<6*3600e3){g('dSafe').value='unsure';sync()}})();
-return {ans:(i,v)=>{if(!cur)return;cur.a[i]=cur.a[i]===v?undefined:v;save();place()},tow,level:()=>level(),base,checks};
+ let k=null;try{k=JSON.parse(sessionStorage.getItem('car114-risk')||'null')}catch(e){}if(k&&k.level>=4&&Date.now()-k.at<6*3600e3){g('dSafe').value='unsure';sync()}})();
+return {ans:(i,v)=>{if(!cur)return;cur.a[i]=cur.a[i]===v?undefined:v;save();place()},tow,force:l=>{if(!cur)return;cur.force=l;save();place()},level:()=>level(),base,checks};
 })();
 
 /* 견적 요청: 이상 부위 사진(5장) · 다른 업체 견적서(3개) 첨부 */
@@ -3505,11 +3505,11 @@ window.PLAIN={
 '오일펌프':['엔진오일 펌프','엔진오일을 엔진 곳곳에 보내 줘요',[
  ['빨간 주전자 모양 오일 경고등이 켜졌나요?','켜지면 바로 안전한 곳에 세우고 시동을 끄세요.'],
  ['오일 양은 정상인데도 경고등이 켜지나요?','오일 게이지로 양을 확인해 보세요.'],
- ['엔진에서 "딸딸딸" 쇠 부딪히는 소리가 나나요?','소리가 나면 운전을 멈추고 견인을 부르세요.']]],
+ ['엔진에서 "딸딸딸" 쇠 부딪히는 소리가 나나요?','소리가 나면 시동을 끄고 정비소에 먼저 전화하세요.']]],
 '엔진오일이 순환하는 장치':['엔진오일이 도는 길','엔진오일을 엔진 곳곳에 보내 줘요',[
  ['빨간 주전자 모양 오일 경고등이 켜졌나요?','켜지면 바로 안전한 곳에 세우고 시동을 끄세요.'],
  ['오일 게이지로 보면 오일이 거의 없나요?','엔진이 식은 뒤 평지에서 확인하세요.'],
- ['엔진에서 "딸딸딸" 쇠 부딪히는 소리가 나나요?','소리가 나면 운전을 멈추고 견인을 부르세요.']]],
+ ['엔진에서 "딸딸딸" 쇠 부딪히는 소리가 나나요?','소리가 나면 시동을 끄고 정비소에 먼저 전화하세요.']]],
 '휠속도 센서':['바퀴 속도 센서','각 바퀴가 얼마나 빨리 도는지 재요',[
  ['ABS 경고등이 켜졌다 꺼졌다 하나요?','덜컹이는 길을 지난 뒤 켜지는지 보세요.'],
  ['계기판 속도계가 튀거나 멈추나요?','달리면서 속도계 바늘을 보세요.'],
@@ -3649,7 +3649,7 @@ window.PLAIN={
 '연료가 흐르는 배관':['연료 배관','탱크에서 엔진까지 기름이 흐르는 관이에요',[
  ['차 주변에서 휘발유·경유 냄새가 나나요?','냄새가 강하면 시동을 걸지 마세요.'],
  ['차 아래에 무지개빛 얼룩이나 기름 자국이 있나요?','차 가운데~뒤쪽 아래를 보세요.'],
- ['냄새가 시동을 켰을 때 더 심해지나요?','심하면 시동을 끄고 견인을 부르세요.']]],
+ ['냄새가 시동을 켰을 때 더 심해지나요?','심하면 시동을 끄고 정비소에 먼저 전화하세요.']]],
 '호스':['고무 호스','액체나 연료가 흐르는 고무관이에요',[
  ['보닛 안 고무관 연결 부분이 젖어 있나요?','엔진이 식은 뒤 눈으로만 보세요.'],
  ['고무관에 갈라진 금이 보이나요?','손대지 말고 사진을 찍어 두세요.'],
@@ -4072,7 +4072,7 @@ putOrders=function(v){
 };
 const _sh=show;show=function(id){_sh(id);if(id==='apply'||id==='services')gateForm()};
 setTimeout(gateForm,0);
-return {reset,paintCat,paintRev,state:S,stored,verifiedParts,plain,tech};
+return {reset,paintCat,paintRev,state:S,stored,verifiedParts,plain,tech,dedupe,grade};
 })();
 
 /* 견적 이후 운영 흐름: 제휴사 지정 → 제휴사 견적 → 본사 검토·고객 전송 → 고객 수락 → 일정 조율 → 일정 확정 → 탁송 */
@@ -4684,7 +4684,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* ---------- 신호등 ---------- */
 function lv(){try{return window.RISK?RISK.level():0}catch(e){return 0}}
-const SIG={1:['g','🟢','운행해도 돼요','편한 날 정비를 예약하세요.'],2:['y','🟡','조만간 점검받으세요','당장 위험하진 않지만 미루면 수리비가 커질 수 있어요.'],3:['r','🔴','운행을 멈추세요','더 달리면 위험하거나 고장이 커질 수 있어요. 견인을 권해요.'],4:['r','🔴','지금 멈추세요','안전한 곳에 세우고 시동을 끄세요. 견인을 이용하세요.']};
+const SIG={1:['g','🟢','운행해도 돼요','편한 날 정비를 예약하세요.'],2:['y','🟡','조만간 점검받으세요','당장 위험하진 않지만 미루면 수리비가 커질 수 있어요.'],3:['y','🟡','장거리 운전은 미루고 점검부터 받으세요','가까운 정비소에 먼저 들러 확인받는 것이 좋아요.'],4:['r','🔴','점검받기 전에는 운전하지 마세요','정비소에 먼저 전화해서 증상을 알려 주세요.']};
 function signalHtml(l){const s=SIG[l]||SIG[1];return `<div id="ezSignal" class="ez-signal ez-s-${s[0]}" role="status"><div class="ez-lamps" aria-hidden="true"><i class="${s[0]==='r'?'on':''}"></i><i class="${s[0]==='y'?'on':''}"></i><i class="${s[0]==='g'?'on':''}"></i></div><div><b>${s[2]}</b><small>${s[3]}</small></div></div>`}
 function signal(){const res=g('result');if(!res||res.classList.contains('hidden')||!res.children.length)return;const l=lv();if(!l)return;let el=g('ezSignal');const h=signalHtml(l);
  if(!el){res.insertAdjacentHTML('afterbegin',h);el=g('ezSignal')}else if(el.outerHTML!==h){el.outerHTML=h;el=g('ezSignal')}
@@ -4692,7 +4692,7 @@ function signal(){const res=g('result');if(!res||res.classList.contains('hidden'
 
 /* ---------- 결과 정리 ---------- */
 function current(){const r=window.lastDiagnosis||(typeof lastDiagnosis!=='undefined'?lastDiagnosis:null);if(!r||!r.symptom)return null;
- let part=null,grade=null;try{const st=window.SVC&&SVC.state;if(st&&st.final){grade=st.final.grade;part=st.final.part||null}}catch(e){}
+ let part=null,grade=null;try{const st=window.SVC&&SVC.state;if(st&&st.final){grade=st.final.grade==='답변 기준'?null:st.final.grade;part=st.final.part||null}}catch(e){}
  if(!part){try{const sc=window.QZ&&QZ.scores();if(sc&&sc[0]&&sc[0].y.length)part=sc[0].name}catch(e){}}
  let names=[];try{names=(typeof comparisonNames!=='undefined'&&comparisonNames)||[]}catch(e){}
  if(!part&&names.length)part=null;
@@ -4719,7 +4719,7 @@ function cardData(rec){const c=rec||current();if(!c)return null;const s=SIG[c.le
  return {date:ymd(rec?rec.at:Date.now()),symptom:c.symptom,cat:c.cat,parts:parts.map(plain),partTech:parts.map(tech),grade:c.grade,sig:s,advice:c.advice||(find(c.symptom)||{d:[]}).d[2]||'',price:p,url:shareUrl()}}
 function cardHtml(d){return `<div class="ez-card" id="ezCardView"><div class="ez-c-top"><span>🔧 정비소에 보여주세요</span><small>${esc(d.date)}</small></div>
  <dl><dt>증상</dt><dd>${esc(d.symptom)}</dd>
- <dt>${d.grade&&d.grade!=='불일치'&&d.grade!=='판정 보류'?'검증된 의심 부위':'의심 부위'}</dt><dd>${d.parts.length?d.parts.map((p,i)=>`<b>${esc(p)}</b>${d.partTech[i]&&d.partTech[i]!==p?` <small>(${esc(d.partTech[i])})</small>`:''}`).join('<br/>'):'질문에 답하면 좁혀져요'}${d.grade?`<br/><span class="ez-c-grade">셀프검증: ${esc(d.grade)}</span>`:''}</dd>
+ <dt>${d.grade&&!/불일치|판정 보류|추가 점검/.test(d.grade)?'검증된 의심 부위':'의심 부위'}</dt><dd>${d.parts.length?d.parts.map((p,i)=>`<b>${esc(p)}</b>${d.partTech[i]&&d.partTech[i]!==p?` <small>(${esc(d.partTech[i])})</small>`:''}`).join('<br/>'):'질문에 답하면 좁혀져요'}${d.grade?`<br/><span class="ez-c-grade">셀프검증: ${esc(d.grade)}</span>`:''}</dd>
  ${d.sig?`<dt>위험 신호</dt><dd class="ez-c-sig ez-s-${d.sig[0]}">${d.sig[1]} ${esc(d.sig[2])}</dd>`:''}
  ${d.advice?`<dt>정비소 확인 사항</dt><dd class="ez-c-adv">${esc(d.advice)}</dd>`:''}
  <dt>예상 수리비</dt><dd>${d.price?`일반 정비소 참고 ${esc(d.price.a||'-')}<br/><b class="ez-c-half">반값차수리 ${esc(d.price.b||'견적 시 안내')}</b>`:'반값차수리 무료 견적으로 안내해 드려요'}</dd></dl>
@@ -4740,7 +4740,7 @@ function quote(){closeSheet();let ok=false;try{ok=!!(window.SVC&&SVC.stored())}c
  const t=g('svBox')&&g('svBox').innerHTML.trim()?g('svBox'):g('qzBody');if(t)t.scrollIntoView({behavior:'smooth',block:'center'});toast('질문에 끝까지 답하고 셀프검증을 마치면 견적을 받을 수 있어요.')}
 function wrapLines(ctx,text,maxW){const out=[];String(text).split('\n').forEach(par=>{let line='';for(const ch of par){const t=line+ch;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=ch}else line=t}out.push(line)});return out}
 function cardPng(d){const W=1080,pad=64,cv=document.createElement('canvas'),ctx=cv.getContext('2d');const F='"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
- const rows=[['증상',d.symptom],[d.grade&&d.grade!=='불일치'&&d.grade!=='판정 보류'?'검증된 의심 부위':'의심 부위',(d.parts.length?d.parts.join(', '):'질문에 답하면 좁혀져요')+(d.grade?`  (셀프검증: ${d.grade})`:'')]];
+ const rows=[['증상',d.symptom],[d.grade&&!/불일치|판정 보류|추가 점검/.test(d.grade)?'검증된 의심 부위':'의심 부위',(d.parts.length?d.parts.join(', '):'질문에 답하면 좁혀져요')+(d.grade?`  (셀프검증: ${d.grade})`:'')]];
  if(d.sig)rows.push(['위험 신호',d.sig[2]]);if(d.advice)rows.push(['정비소 확인 사항',tech(d.advice)]);rows.push(['예상 수리비',d.price?`일반 정비소 참고 ${d.price.a||'-'} → 반값차수리 ${d.price.b||'견적 시 안내'}`:'반값차수리 무료 견적으로 안내']);
  ctx.font=`600 38px ${F}`;let H=pad+120;const lay=rows.map(([k,v])=>{const lines=wrapLines(ctx,v,W-pad*2);const h=46+lines.length*52+26;H+=h;return {k,lines,h}});H+=300+pad;
  cv.width=W;cv.height=H;ctx.fillStyle='#f6f3ee';ctx.fillRect(0,0,W,H);ctx.fillStyle='#0d1626';ctx.fillRect(0,0,W,110);ctx.fillStyle='#e8d3a0';ctx.font=`800 44px ${F}`;ctx.textBaseline='middle';ctx.fillText('🔧 정비소에 보여주세요',pad,56);ctx.fillStyle='#c9cdd6';ctx.font=`500 30px ${F}`;ctx.textAlign='right';ctx.fillText(d.date,W-pad,56);ctx.textAlign='left';
@@ -5580,14 +5580,16 @@ window.AIN=(function(){
     var peak=0;for(var i=0;i<n;i++){var v=Math.max(-1,Math.min(1,d[i]));if(Math.abs(v)>peak)peak=Math.abs(v);out.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
     return{wav:new Uint8Array(out.buffer),sec:n/RATE,peak:peak}})})})}
  function b64(u8){var s='',C=0x8000;for(var i=0;i<u8.length;i+=C)s+=String.fromCharCode.apply(null,u8.subarray(i,i+C));return btoa(s)}
- function send(){if(st.busy||!st.blob)return;st.busy=true;var go=g('aiGo'),out=g('aiOut');go.disabled=true;go.textContent='🤖 AI가 소리를 듣는 중… (10~30초)';out.innerHTML='';
-  toWav(st.blob).then(function(r){
+ function analyze(blob,when,carName){
+  return toWav(blob).then(function(r){
    if(r.sec<2)throw{msg:'소리가 2초보다 짧아요. 조금 더 길게 녹음해 주세요.'};
    if(r.peak<0.01)throw{msg:'소리가 거의 들리지 않아요. 휴대폰을 소리 나는 곳 가까이 두고 다시 녹음해 주세요.'};
    var car='';try{var c=JSON.parse(localStorage.getItem('car114-mem-health')||'null');if(c&&c.car)car=c.car}catch(e){}
-   return fetch('/api/ai/noise',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:b64(r.wav),sec:Math.round(r.sec),when:st.when,car:car})})
+   return fetch('/api/ai/noise',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:b64(r.wav),sec:Math.round(r.sec),when:when,car:carName||car})})
     .catch(function(){throw{msg:'AI 진단은 car114.co.kr에서 이용할 수 있어요.'}})
-    .then(function(res){return res.json().catch(function(){return{}}).then(function(j){if(!res.ok)throw{msg:j.error||'AI 진단을 하지 못했어요. 잠시 후 다시 시도해 주세요.'};return j})})})
+    .then(function(res){return res.json().catch(function(){return{}}).then(function(j){if(!res.ok)throw{msg:j.error||'AI 진단을 하지 못했어요. 잠시 후 다시 시도해 주세요.'};return j})})})}
+ function send(){if(st.busy||!st.blob)return;st.busy=true;var go=g('aiGo'),out=g('aiOut');go.disabled=true;go.textContent='🤖 AI가 소리를 듣는 중… (10~30초)';out.innerHTML='';
+  analyze(st.blob,st.when)
   .then(show).catch(function(e){out.innerHTML='<div class="ai-res err">⚠️ '+esc(e&&e.msg?e.msg:'파일을 읽지 못했어요. 다른 녹음 파일로 다시 해 주세요.')+'</div>'})
   .then(function(){st.busy=false;go.disabled=false;go.textContent='🤖 AI 진단 받기'})}
  function show(j){var out=g('aiOut');var r=j.result||{};
@@ -5600,7 +5602,7 @@ window.AIN=(function(){
    '<p class="ai-cau">AI가 소리만 듣고 추정한 참고 결과예요. 정확한 원인은 위의 증상 카테고리로 한 번 더 확인하고, 정비소 점검으로 확인하세요.</p></div>';
   out.scrollIntoView({behavior:'smooth',block:'nearest'})}
  card();setInterval(card,1500);
- return{card:card};
+ return{card:card,analyze:analyze};
 })();
 
 </script><script>
@@ -5945,4 +5947,232 @@ window.SD=(function(){
  return{open:open,back:back,on:on};
 })();
 
-</script></body></html>
+</script><style>
+/* 새 진단 화면 */
+#result.nx-on>*:not(#nxBox){display:none!important}
+html.nx-on #detailSelect,html.nx-on.sd-on #home :has(#detailSelect):not(:has(#result)){display:none!important}
+html.nx-on.sd-on:has(#home:not(.hidden)) #dispatchFab{display:none!important}
+#nxBox{word-break:keep-all;color:#13213a}
+#nxBox *{box-sizing:border-box}
+.nx-sym{margin:0 0 10px;font-size:clamp(20px,5.6vw,24px);font-weight:900;line-height:1.35}
+.nx-risk{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:2px solid;margin:0 0 12px}
+.nx-risk i{flex:none;width:16px;height:16px;border-radius:50%;margin-top:5px}
+.nx-risk b{display:block;font-size:18px;line-height:1.35}.nx-risk span{display:block;margin-top:3px;font-size:15px;line-height:1.5}
+.nx-risk small{display:block;font-size:13.5px;font-weight:700;color:#5b6477}
+.nx-r1{background:#eef8f1;border-color:#9ccfb0}.nx-r1 i{background:#2e9e5b}
+.nx-r2{background:#f6f8fc;border-color:#c8d2e4}.nx-r2 i{background:#3c5f9c}
+.nx-r3,.nx-r4{background:#fff8e8;border-color:#dfbd6a}.nx-r3 i,.nx-r4 i{background:#b57f0e}
+.nx-move summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:800;text-decoration:underline;cursor:pointer}
+.nx-move p{margin:0 0 8px;font-size:15px;line-height:1.55}.nx-move button{min-height:46px;padding:0 14px;border:1.5px solid #cfd5e0;border-radius:12px;background:#fff;color:#13213a;font-size:15px;font-weight:800}
+.nx-gap{margin-top:12px!important}.nx-0{margin:0!important}
+.nx-yn{grid-template-columns:1fr 1fr 1.25fr}.nx-yn button{text-align:center!important;padding:10px 4px!important}
+#nxFix .nx-card{border-color:#c9a45c}
+.nx-card{background:#fff;border:1px solid #e3ddd0;border-radius:16px;padding:14px;margin:0 0 12px}
+.nx-h{margin:0 0 8px;font-size:16px;font-weight:900}
+.nx-c{border-top:1px solid #efe9dc}.nx-c:first-of-type{border-top:0}
+.nx-c summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}
+.nx-c summary::-webkit-details-marker{display:none}
+.nx-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eee8da;font-weight:900;font-size:14px}
+.nx-c.nx-1st .nx-n{background:#13213a;color:#f3d98f}
+.nx-t{flex:1;min-width:0;font-size:16px;font-weight:800;line-height:1.3}
+.nx-p{flex:none;padding:4px 9px;border-radius:999px;font-size:13px;font-weight:800}
+.nx-p.h{background:#13213a;color:#fff}.nx-p.m{background:#fbeec9;color:#6b4c00}.nx-p.l{background:#eef0f4;color:#566075}
+.nx-d{padding:0 0 12px 38px;font-size:15px;line-height:1.6;color:#3a4357}.nx-d p{margin:0 0 4px}
+.nx-ver{margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:#f6f0e1;font-size:14.5px;line-height:1.5;font-weight:700}
+.nx-sv{margin:0 0 12px!important}.nx-sv.ok{background:#eef8f1!important;border:1.5px solid #9ccfb0!important}.nx-sv.part,.nx-sv.hold{background:#f6f8fc!important;border:1.5px solid #c8d2e4!important}.nx-sv .sv-grade b{color:#13213a!important}.nx-sv.ok .sv-grade b{color:#1f6b3d!important}.nx-sv .sv-done{border-color:#c8d2e4!important;color:#13213a!important}.nx-sv.ok .sv-done{border-color:#9ccfb0!important;color:#1f6b3d!important}.nx-sv .sv-part span{color:#566075!important}.nx-sv ul{margin:0 0 10px;padding-left:20px;font-size:15px;line-height:1.7}
+.nx-note{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:#5b6477}
+.nx-q{border:2px solid #c9a45c}
+.nx-step{font-size:14px;font-weight:800;color:#8a5f0c}
+.nx-q h3{margin:4px 0 2px;font-size:19px;line-height:1.4}
+.nx-tip{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#5b6477}
+.nx-o{display:grid;gap:8px;margin-top:10px}
+.nx-o button{min-height:50px;margin:0;padding:10px 14px;border-radius:12px;border:1.5px solid #cfd5e0;background:#fff;color:#13213a;font-size:16px;font-weight:700;text-align:left}
+.nx-o button[aria-pressed="true"]{background:#13213a;border-color:#13213a;color:#f3d98f}
+.nx-next{width:100%;min-height:50px;margin-top:10px;border:0;border-radius:12px;background:#13213a;color:#fff;font-size:17px;font-weight:900}
+.nx-next:disabled{background:#e6e8ee;color:#5b6477}
+.nx-a{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid #efe9dc;background:none;color:#13213a;text-align:left;font-size:15px}
+.nx-a:first-of-type{border-top:0}.nx-a span{flex:1}.nx-a small{display:block;color:#5b6477;font-size:13.5px}.nx-a em{font-style:normal;font-weight:800;color:#8a5f0c}
+.nx-f summary{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:900;cursor:pointer}
+.nx-f label{display:block;margin:10px 0 0;font-size:15px;font-weight:800}
+.nx-f input[type=text],.nx-f select{display:block;width:100%;max-width:100%;min-height:48px;margin-top:5px;padding:8px 12px;border:1.5px solid #cfd5e0;border-radius:12px;background:#fff;color:#13213a;font-size:16px}
+.nx-file{display:flex!important;align-items:center;justify-content:center;min-height:50px;margin:8px 0 0!important;border:1.5px dashed #8a5f0c;border-radius:12px;font-size:16px!important;cursor:pointer}
+.nx-file:focus-within{outline:3px solid #4fb3ff}
+.nx-file input{position:absolute;width:1px;height:1px;opacity:0}
+.nx-ai{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f3f6fb;font-size:15px;line-height:1.55}
+.nx-shop ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.7}
+.nx-go{display:block;width:100%;min-height:54px;margin:0 0 8px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3e2b5,#c9a45c);color:#13213a;font-size:18px;font-weight:900}
+.nx-go:disabled{background:#e6e8ee;color:#5b6477;font-size:16px}
+.nx-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nx-two button,.nx-re{min-height:48px;border:1.5px solid #cfd5e0;border-radius:12px;background:#fff;color:#13213a;font-size:15.5px;font-weight:800}
+.nx-re{width:100%;margin-top:8px}
+#nxFix button:focus-visible,#nxBox button:focus-visible,#nxBox summary:focus-visible{outline:3px solid #4fb3ff;outline-offset:2px}
+</style>
+<script>
+/* 새 진단 화면: 원인을 먼저 보여 주고, 질문으로 순위를 다시 계산. 운전 안내는 진단이 끝난 뒤 차분하게. 순위 점수와 운전 기준은 정비사 검토 전 */
+window.NX=(function(){
+ var CAR='car114-nx-car',DONE='car114-nx-done',FIXC='car114-nx-fix',COL='ops/main/diagFix',GRADE='답변 기준',AGAIN='추가 점검 필요';
+ function g(id){return document.getElementById(id)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function lget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+ function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ function tech(n){return String(n).replace(/\(.*?\)/g,'').trim()}
+ /* ── 직접 다듬은 증상: 브레이크 끼익 ── */
+ var BRAKE={causes:{
+  pad:{t:'브레이크 패드가 닳음',n:'브레이크 패드',d:'패드는 바퀴를 잡아 차를 세우는 소모품이에요. 많이 닳으면 쇠로 된 마모 알림판이 디스크에 닿아 소리가 나요.',f:'앞뒤 패드 남은 두께 재기',b:3,v:'브레이크 패드'},
+  wet:{t:'습기·먼지로 잠깐 나는 소리',n:'습기·먼지·얇은 녹',d:'비 온 뒤나 밤새 세워 둔 뒤에는 디스크에 물기와 얇은 녹이 생겨요. 몇 번 밟은 뒤 사라지면 고장이 아닐 수 있어요.',f:'패드·디스크 표면의 먼지·녹 확인',b:3,vq:[['비를 맞거나 세차한 뒤부터 소리가 났나요?','처음 소리가 난 날을 떠올려 보세요.'],['맑은 날 한참 달린 뒤에는 소리가 나지 않나요?','비 온 날과 맑은 날을 비교해 보세요.']]},
+  cal:{t:'캘리퍼가 잘 안 풀림',n:'캘리퍼',d:'캘리퍼는 패드를 눌러 주는 장치예요. 눌린 채 안 풀리면 한쪽 바퀴만 뜨거워지거나 차가 쏠려요.',f:'캘리퍼가 부드럽게 움직이는지, 좌우 패드가 고르게 닳았는지',b:1,v:'캘리퍼(브레이크 패드를 눌러주는 부품)'},
+  disc:{t:'디스크 표면이 고르지 않음',n:'브레이크 디스크',d:'디스크는 패드가 잡는 둥근 쇠판이에요. 긁히거나 두께가 고르지 않으면 밟을 때 떨려요.',f:'디스크 두께·긁힘·휘어짐 재기',b:1,v:'브레이크 디스크'},
+  hyd:{t:'브레이크액·유압에 이상',n:'브레이크액·유압계통',d:'페달 힘은 브레이크액을 통해 바퀴로 전해져요. 액이 새거나 부족하면 페달이 깊이 들어가고 차가 잘 서지 않아요.',f:'브레이크액 양과 새는 곳, 페달 압력 확인',b:0}},
+  q:[{k:'snd',q:'어떤 소리에 가까운가요?',tip:'창문을 열고 천천히 설 때 가장 잘 들려요.',o:[['hi','높고 가는 "끼익"',{pad:1,wet:1}],['grind','쇠를 긁는 "드르륵·갈갈"',{pad:4,disc:2,wet:-2},3],['u','잘 모르겠어요',{}]]},
+   {k:'when',q:'언제 소리가 나나요?',tip:'',o:[['wet','비 온 뒤나 아침 첫 운전 때만 나고 금방 사라져요',{wet:5,pad:-1}],['always','밟을 때마다 나요',{pad:2,cal:1,wet:-2}],['some','날씨와 상관없이 가끔 나요',{wet:1}],['u','잘 모르겠어요',{}]]},
+   {k:'with',q:'함께 나타나는 증상이 있나요?',tip:'해당하는 것을 모두 고르세요. 바퀴는 뜨거울 수 있으니 만지지 마세요.',multi:1,o:[['shake','밟을 때 핸들이나 차가 떨려요',{disc:6,wet:-1}],['pull','차가 한쪽으로 쏠려요',{cal:5,wet:-2},3],['hot','한쪽 바퀴만 뜨겁거나 타는 냄새가 나요',{cal:6,wet:-2},3],['wear','계기판에 패드 교체 안내가 떴어요',{pad:5}],['none','없어요',{wet:1}]]}],
+  hi:6,mid:3};
+ /* 운전 확인: 기존 안전 질문을 고르는 문장으로 */
+ var SAFE={'브레이크를 세게 밟아도 차가 잘 서지 않나요?':'세게 밟아도 차가 평소처럼 서지 않아요','페달이 평소보다 깊이 들어가거나 딱딱한가요?':'페달이 평소보다 깊이 들어가거나 딱딱해요','빨간 브레이크 경고등이 함께 켜졌나요?':'빨간 브레이크 경고등이 켜졌어요','보닛이나 차 아래에서 연기가 보이나요?':'보닛이나 차 아래에서 연기가 보여요','타는 냄새가 점점 심해지나요?':'타는 냄새가 점점 심해져요','계기판 온도 바늘이 빨간 쪽(H)에 가깝거나 온도 경고가 떴나요?':'온도 바늘이 빨간 쪽(H)에 가깝거나 온도 경고가 떴어요','경고등이 깜빡이나요(점멸)?':'경고등이 깜빡여요','핸들 돌리기가 힘들거나 차가 한쪽으로 크게 끌려가나요?':'핸들 돌리기가 힘들거나 차가 한쪽으로 크게 끌려가요','기어가 들어가지 않아 차가 거의 움직이지 않나요?':'기어가 들어가지 않아 차가 거의 움직이지 않아요','달리는 중에 일어났나요?':'달리는 중에 일어났어요','엔진 온도 경고가 함께 떴나요?':'엔진 온도 경고가 함께 떴어요','떨림·소음이 심해 운전하기 불안한가요?':'떨림이나 소음이 심해 운전하기 불안해요','운전하기 불안할 정도로 증상이 심한가요?':'운전하기 불안할 만큼 증상이 심해요'};
+ var HYD=[{hyd:10,pad:2,wet:-3},{hyd:7,wet:-3},{hyd:6,wet:-3}];
+ /* 증상 자체가 가벼이 볼 수 없는 경우의 최소 단계 */
+ var MIN3=/차 안에서 타는 냄새|갑자기 무거움|안 밟아도 바퀴에서|바퀴 주변 탄내|계기판이 꺼짐/,MIN4=/휘발유·경유 냄새|오일압력 경고|냉각수 온도 경고|보닛에서 연기|페달이 푹|바퀴 주변 기름/;
+ var M=null,A={},step=0,pick=[],ai=null,aiMsg='',busy=false,token=0,open={},saved=false;
+ /* 기존 진단 데이터(부품별 질문)로 모델 만들기 */
+ function build(o){
+  var names=(typeof comparisonNames!=='undefined'&&comparisonNames||[]).slice(),all=window.QZ?QZ.all():[],sym=o.symptom,m;
+  if(/^브레이크 밟을 때 끼익/.test(sym))m={brake:1,causes:BRAKE.causes,base:BRAKE.q,ex:{},hi:BRAKE.hi,mid:BRAKE.mid};
+  else{if(!names.length)return null;
+   var cs={},by={};
+   names.forEach(function(n,i){var e=explanationFor(n,o);cs['c'+i]={t:SVC.plain(n),n:n,d:e.distinguish||'',f:e.check||'',v:n,b:3-i*0.2,auto:all.some(function(q){return q.i===i&&q.auto==='y'})}});
+   all.forEach(function(q){if(q.dup)return;var id=q.i+'_'+q.j,y={},no={};
+    all.forEach(function(z){if(z===q||z.twin===id||z.src===id){y['c'+z.i]=3;no['c'+z.i]=-2}});
+    (by['c'+q.i]=by['c'+q.i]||[]).push({k:'q'+id,q:q.q,tip:q.tip?'확인 방법: '+q.tip:'',yn:1,o:[['y','예',y],['n','아니요',no],['u','모르겠어요',{}]]})});
+   var base=[];Object.keys(cs).forEach(function(k){if(by[k]&&by[k][0])base.push(by[k][0])});
+   if(names.length===1&&by.c0)base=by.c0.slice(0,3);
+   if(names.length===2)Object.keys(cs).forEach(function(k){if(base.length<3&&by[k]&&by[k][1])base.push(by[k][1])});
+   m={causes:cs,base:base,ex:by,hi:5.3,mid:2.3}}
+  var ck=(window.RISK_CHECKS?RISK_CHECKS(sym):[]),QD=window.QDUP;m.auto=0;
+  var so=[];ck.forEach(function(x,i){if(QD&&QD.restated(sym,x[0])){m.auto=Math.max(m.auto,x[1]);return}so.push(['s'+i,SAFE[x[0]]||x[0],m.brake?HYD[i]:{},x[1]])});
+  if(o.risk==='긴급'||MIN3.test(sym))m.auto=Math.max(m.auto,3);if(MIN4.test(sym))m.auto=4;
+  m.safe=so.length?{k:'safe',q:'마지막으로, 운전할 때 이런 점이 있나요?',tip:'없으면 "없어요"를 누르세요.',multi:1,o:so.concat([['none','없어요',{}]])}:null;
+  m.sym=sym.replace(/\s+/g,' ');m.risk=o.risk;m.advice=o.advice||'';var cat='';try{cat=GROUPS[selectedCategory][0]}catch(e){}m.cat=cat;return m}
+ function opts(q){var v=A[q.k];if(v===undefined)return[];v=Array.isArray(v)?v:[v];return q.o.filter(function(x){return v.indexOf(x[0])>=0})}
+ function raw(list){var s={};Object.keys(M.causes).forEach(function(k){s[k]=M.causes[k].b+(M.causes[k].auto?1:0)});
+  list.forEach(function(q){opts(q).forEach(function(x){Object.keys(x[2]||{}).forEach(function(k){s[k]+=x[2][k]})})});return s}
+ /* 질문 목록: 원인마다 한 개씩. 그래도 1위가 뚜렷하지 않을 때만 한 개 더 */
+ function fwd(){var L=M.base.slice();
+  if(!M.brake&&M.base.length<4&&L.every(function(q){return A[q.k]!==undefined})){
+   var s=raw(L),r=Object.keys(s).sort(function(a,b){return s[b]-s[a]}),clear=s[r[0]]>=M.hi&&(r.length<2||s[r[0]]-s[r[1]]>=2.5);
+   if(!clear){var used=L.map(function(q){return q.k}),x=null;r.some(function(k){x=(M.ex[k]||[]).find(function(q){return used.indexOf(q.k)<0});return !!x});if(x)L.push(x)}}
+  return L}
+ /* 역방향 검증: 질문으로 고른 1위 원인을 다른 방향의 질문으로 다시 확인. 맞지 않으면 다음 원인까지 확인 */
+ function ver(L){var out=[],tried=[];if(!L.every(function(q){return A[q.k]!==undefined}))return{q:out,t:tried};
+  var s=raw(L),hit={};Object.keys(M.causes).forEach(function(k){if(M.causes[k].auto)hit[k]=1});
+  L.forEach(function(q){opts(q).forEach(function(x){if(x[0]!=='none')Object.keys(x[2]||{}).forEach(function(k){if(x[2][k]>0)hit[k]=1})})});
+  var c=Object.keys(s).filter(function(k){return hit[k]}).sort(function(a,b){return s[b]-s[a]}).slice(0,2);
+  for(var i=0;i<c.length;i++){var k=c[i],C=M.causes[k],V=C.vq||SVC.dedupe((window.VERIFY||{})[C.v]||[],L.concat(out).map(function(q){return q.q})),y=0,n=0,all=true;
+   V.forEach(function(v,j){var w={},z={};w[k]=1.5;z[k]=-1.5;var q={k:'v'+k+j,v:k,q:v[0],tip:v[1]?'확인 방법: '+v[1]:'',yn:1,o:[['y','예',w],['n','아니요',z],['u','모르겠어요',{}]]};out.push(q);var a=A[q.k];if(!a)all=false;else if(a==='y')y++;else if(a==='n')n++});
+   if(!all)break;var gr=SVC.grade(y,n);if(gr==='불일치')gr=AGAIN;tried.push({k:k,g:gr,y:y,n:n});if(gr!==AGAIN)break}
+  return{q:out,t:tried}}
+ function list(){var F=fwd(),L=F.concat(ver(F).q);if(M.safe)L.push(M.safe);return L}
+ function total(){var F=fwd(),n=M.base.length+2+(M.safe?1:0);return F.every(function(q){return A[q.k]!==undefined})?list().length:Math.max(n,F.length+2+(M.safe?1:0))}
+ function done(){return list().every(function(q){return A[q.k]!==undefined})}
+ function car(){return lget(CAR,{})||{}}
+ function rank(){var L=list(),s=raw(L),why={};Object.keys(s).forEach(function(k){why[k]=[]});
+  L.forEach(function(q){opts(q).forEach(function(x){Object.keys(x[2]||{}).forEach(function(k){if(x[2][k]>0&&x[0]!=='none')why[k].push(q.yn?q.q.replace(/\?$/,'')+' → 예':x[1])})})});
+  if(M.brake){var c=car();if(c.pad==='old'||(c.pad==='never'&&/^(3|6|10)$/.test(c.km||''))){s.pad+=2;why.pad.push('패드를 바꾼 지 3만km가 넘었어요')}
+   if(c.pad==='new'){s.pad-=2;s.wet+=1;why.wet.push('패드를 바꾼 지 얼마 안 됐어요')}}
+  if(ai)Object.keys(ai.m).forEach(function(k){s[k]+=ai.m[k];why[k].push('AI가 녹음한 소리에서 의심했어요')});
+  return Object.keys(s).map(function(k){return{k:k,s:s[k],why:why[k],p:s[k]>=M.hi?'h':s[k]>=M.mid?'m':'l'}}).sort(function(a,b){return b.s-a.s})}
+ function level(){var l=M.risk==='일반'?1:2;if(!done())return l;l=Math.max(l,M.auto);
+  list().forEach(function(q){opts(q).forEach(function(x){if(x[3])l=Math.max(l,x[3])})});
+  if(M.brake&&l===2&&A.snd==='hi'&&A.when==='wet'&&A['with'].join()==='none'&&!ver(fwd()).t.some(function(x){return x.k==='wet'&&x.g===AGAIN}))l=1;
+  if(ai&&ai.risk==='위험')l=Math.max(l,3);return l}
+ var RT={1:['급하지 않아 보여요','편한 날 점검받으세요. 증상이 잦아지거나 심해지면 조금 일찍 받으세요.'],
+  2:['급하지는 않지만 점검은 받으세요','이번 주나 다음 주쯤 정비소에 들르면 좋아요. 일찍 볼수록 수리비가 적게 들 수 있어요.'],
+  3:['장거리 운전은 미루고 점검부터 받으세요','가까운 정비소에 먼저 들러 확인받는 것이 좋아요.'],
+  4:['점검받기 전에는 운전하지 마세요','확인하기 전에 달리면 위험할 수 있어요. 정비소에 먼저 전화해서 답변 내용을 알려 주세요.']};
+ var PT={h:'가능성 높음',m:'가능성 보통',l:'가능성 낮음'};
+ var VT={'검증됨':'두 방향의 답이 서로 맞아요. 이 결과로 정비소 견적을 받아요.','부분 검증':'두 방향의 답이 일부 맞아요. 이 부위를 중심으로 확인받으세요.','추가 점검 필요':'다른 원인일 수도 있어요. 정비소에서 아래 항목을 함께 확인받으세요.','판정 보류':'모르겠다는 답이 많아 판단을 미뤘어요. 정비소에서 확인받으세요.'};
+ function label(q){return opts(q).map(function(o){return o[1]}).join(', ')}
+ function matched(r){return M.brake||r.some(function(x){return x.why.length||M.causes[x.k].auto})}
+ function sync(r,l,all){try{RISK.force(l)}catch(e){}try{SVC.state.mode='cat';var T=all?ver(fwd()).t:[],hit=T.find(function(x){return x.k===r[0].k});SVC.state.tried=T.map(function(x){return{part:M.causes[x.k].n,grade:x.g,vy:x.y,vn:x.n}});SVC.state.final=all?{grade:T.length?(hit?hit.g:AGAIN):GRADE,part:matched(r)?M.causes[r[0].k].n:null}:null}catch(e){}}
+ function on(){var r=g('result');return !!(M&&r&&r.classList.contains('nx-on'))}
+ function checks(r){var o=[];(M.brake?[]:[M.advice]).concat(r.slice(0,3).map(function(x){return M.causes[x.k].f})).forEach(function(x){x=String(x||'').trim();if(x&&o.indexOf(x)<0)o.push(x)});return o.slice(0,4)}
+ function remember(r){if(saved)return;saved=true;var L=lget(DONE,[]).filter(function(x){return x.sym!==M.sym});L.unshift({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),sym:M.sym,c:r.slice(0,3).map(function(x){return M.causes[x.k].t}),ok:matched(r)});lset(DONE,L.slice(0,10))}
+ function paint(){
+  var box=g('nxBox');if(!box||!M)return;var L=list(),all=done(),r=rank(),l=level(),c=car(),n=L.filter(function(q){return A[q.k]!==undefined}).length,top=r.slice(0,3),hit=matched(r),vg={};sync(r,l,all);if(all)ver(fwd()).t.forEach(function(x){vg[x.k]=x.g});
+  if(all)remember(r);
+  var h='<h2 class="nx-sym">'+esc(M.sym)+'</h2>',head=all?'답변으로 본 원인 순위':n?'답변에 따라 순위가 바뀌고 있어요':M.brake?'가장 흔한 원인 3가지':'먼저 확인할 원인 '+top.length+'가지',badge=M.brake||n;
+  h+='<div class="nx-card"><p class="nx-h">'+head+'</p>'+top.map(function(x,i){var d=M.causes[x.k],o=open[x.k]!==undefined?open[x.k]:all&&i===0;
+   return '<details class="nx-c'+(i===0&&(n||M.brake)?' nx-1st':'')+'" data-c="'+x.k+'"'+(o?' open':'')+'><summary><span class="nx-n">'+(i+1)+'</span><span class="nx-t">'+esc(d.t)+'</span>'+(badge?'<span class="nx-p '+x.p+'">'+(all&&vg[x.k]==='검증됨'?'✅ 검증됨':PT[x.p])+'</span>':'')+'</summary><div class="nx-d">'+(d.d?'<p>'+esc(d.d)+'</p>':'')+(!M.brake&&tech(d.n)!==d.t?'<p>정비소에서 부르는 이름: '+esc(tech(d.n))+'</p>':'')+(x.why.length?'<p><b>이렇게 본 이유:</b> '+x.why.map(esc).join(', ')+'</p>':'')+'</div></details>'}).join('')+
+   (all&&!hit?'<p class="nx-ai">답변과 딱 맞는 원인은 없었어요. 다른 증상을 골라 보거나, 정비소에서 직접 확인받는 것이 가장 정확해요.</p>':'')+
+   '<p class="nx-note">누르면 설명이 나와요. '+(n?'답변으로 정한 참고 순위이며, 고장을 확정하지 않아요.':'아래 질문에 답하면 우리 차에 맞게 순위가 바뀌어요.')+'</p>'+(!all&&M.auto>=4?'<p class="nx-note">지금 운전 중이라면 안전한 곳에 세운 뒤 답해 주세요.</p>':'')+'</div>';
+  if(!all||step<L.length){var q=L[step]||L[0],safe=q.k==='safe';
+   h+='<div class="nx-card nx-q" id="nxQ"><span class="nx-step">질문 '+(step+1)+' / '+total()+(q.v?' · 셀프검증 (역진단)':'')+'</span>'+(q.v?'<p class="nx-ver">"'+esc(M.causes[q.v].t)+'"이 맞는지 다른 방향에서 다시 확인해요.</p>':'')+'<h3>'+esc(q.q)+'</h3>'+(q.tip?'<p class="nx-tip">'+esc(q.tip)+'</p>':'')+'<div class="nx-o'+(q.yn?' nx-yn':'')+'">'+q.o.map(function(o){var p=q.multi?pick.indexOf(o[0])>=0:A[q.k]===o[0];return '<button type="button" data-nx="opt" data-v="'+o[0]+'" aria-pressed="'+p+'">'+esc(o[1])+'</button>'}).join('')+'</div>'+(q.multi?'<button type="button" class="nx-next" data-nx="next"'+(pick.length?'':' disabled')+'>'+(safe?'결과 보기':'다음')+'</button>':'')+'</div>'}
+  else{
+   /* 셀프검증(역진단) 결과 카드: 기존 모양 복원 */
+   var T=ver(fwd()).t;if(T.length){var F=T.find(function(x){return x.k===r[0].k})||T[T.length-1],gr=T.some(function(x){return x.k===r[0].k})?F.g:AGAIN;
+    h+='<div class="sv-final nx-sv '+({'검증됨':'ok','부분 검증':'part'}[gr]||'hold')+'" role="status"><div class="sv-grade">셀프검증 결과: <b>'+gr+'</b></div><p class="sv-part">검증 부위: '+esc(M.causes[F.k].t)+(tech(M.causes[F.k].n)!==M.causes[F.k].t?' <span>('+esc(tech(M.causes[F.k].n))+')</span>':'')+'</p><p>'+VT[gr]+'</p>'+(T.length>1?'<ul>'+T.map(function(x){return '<li>'+esc(M.causes[x.k].t)+': <b>'+x.g+'</b> (예 '+x.y+' · 아니요 '+x.n+')</li>'}).join('')+'</ul>':'')+'<span class="sv-done">✅ 셀프진단 검증 완료</span></div>'}
+   h+='<div class="nx-card nx-shop"><p class="nx-h">정비소에서 이것을 확인하세요</p><ul>'+checks(r).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+   h+='<div class="nx-risk nx-r'+l+'" role="status"><i aria-hidden="true"></i><div><small>언제 점검받으면 좋을까요?</small><b>'+RT[l][0]+'</b><span>'+RT[l][1]+'</span>'+(l===4?'<details class="nx-move" data-c="move"'+(open.move?' open':'')+'><summary>차를 정비소로 옮기는 방법</summary><p>가입한 자동차보험의 긴급출동으로 옮길 수 있는지 먼저 확인해 보세요. 어려우면 CAR114가 이동을 도와드려요.</p><button type="button" data-nx="move">CAR114에 차량 이동 문의</button></details>':'')+'</div></div>'}
+  h+='<button type="button" class="nx-go" data-nx="quote"'+(all?'':' disabled')+'>'+(all?'이 결과로 견적 요청하기':'질문에 답하면 견적을 요청할 수 있어요')+'</button>';
+  if(all)h+='<div class="nx-two"><button type="button" data-nx="card">결과 카드 보기</button><button type="button" data-nx="share">카톡으로 공유</button></div>';
+  if(/소리/.test(M.cat+M.sym)||/소음/.test(M.sym)||M.brake)h+='<div class="nx-card nx-gap"><p class="nx-h">소리를 녹음해서 더 정확하게 (선택)</p><p class="nx-note nx-0">휴대폰으로 20초 녹음한 파일을 올리면, AI가 듣고 위 순위에 함께 반영해요. 운전 중에는 동승자가 녹음해 주세요. 파일은 진단을 위해 AI(OpenAI)로 보내지고, CAR114 서버에는 저장하지 않아요.</p><label class="nx-file">'+(busy?'AI가 듣는 중… (10~30초)':'녹음 파일 올리기')+'<input type="file" id="nxFile" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.aac,.amr,.3gp"'+(busy?' disabled':'')+'></label>'+(ai?'<div class="nx-ai" role="status"><b>AI가 들은 소리:</b> '+esc(ai.sound||'설명 없음')+(Object.keys(ai.m).length?'<br>위 원인 순위에 반영했어요.':'<br>원인을 좁히기 어려워 순위에는 반영하지 않았어요.')+'</div>':aiMsg?'<div class="nx-ai" role="status">'+esc(aiMsg)+'</div>':'')+'</div>';
+  function sel(k,a){return '<select data-car="'+k+'"><option value="">선택</option>'+a.map(function(o){return '<option value="'+o[0]+'"'+(c[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+  h+='<details class="nx-card nx-f nx-gap" data-c="car"'+(open.car?' open':'')+'><summary>내 차 정보 적기 (선택)</summary><p class="nx-note nx-0">한 번만 적으면 이 휴대폰에 저장되고, 견적 요청서에 함께 들어가요.'+(M.brake?' 패드 교체 시기와 주행거리는 원인 순위에도 반영돼요.':'')+'</p><label>차종·연식<input type="text" data-car="name" maxlength="40" placeholder="예: K8 2024년식" value="'+esc(c.name||'')+'"></label><label>주행거리'+sel('km',[['0','3만km 미만'],['3','3만~6만km'],['6','6만~10만km'],['10','10만km 이상']])+'</label>'+(M.brake?'<label>마지막 브레이크 패드 교체'+sel('pad',[['never','바꾼 적 없어요'],['old','바꾸고 3만km 넘게 탔어요'],['mid','바꾸고 1만~3만km 탔어요'],['new','바꾸고 1만km 안 탔어요'],['u','모르겠어요']])+'</label>':'')+'<label>증상이 처음 나타난 때'+sel('since',[['오늘','오늘'],['이번 주','이번 주'],['한 달 안','한 달 안'],['한 달 넘음','한 달 넘었어요']])+'</label></details>';
+  if(n)h+='<div class="nx-card"><p class="nx-h">내 답변 (누르면 바꿀 수 있어요)</p>'+L.map(function(q,i){return A[q.k]===undefined?'':'<button type="button" class="nx-a" data-nx="edit" data-i="'+i+'"><span><small>'+esc(q.q)+'</small>'+esc(label(q))+'</span><em>바꾸기</em></button>'}).join('')+'<button type="button" class="nx-re" data-nx="reset">처음부터 다시 답하기</button></div>';
+  box.innerHTML=h}
+ function goTo(i){var L=list();step=i;var q=L[i];pick=q&&q.multi?(A[q.k]||[]).slice():[]}
+ function advance(){var L=list(),i=L.findIndex(function(q){return A[q.k]===undefined});goTo(i<0?L.length:i);paint();var b=i<0?g('nxBox'):g('nxQ');if(b){var t=b.getBoundingClientRect();if(i<0){if(t.top<0)b.scrollIntoView({block:'start'})}else if(t.top<0||t.bottom>innerHeight)b.scrollIntoView({block:t.height>innerHeight?'start':'center'})}}
+ function reset(){A={};ai=null;aiMsg='';busy=false;token++;open={};saved=false;step=0;pick=[]}
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#nxBox [data-nx]');if(!b)return;var t=b.dataset.nx,q=list()[step];
+  if(t==='opt'){var v=b.dataset.v;if(!q.multi){A[q.k]=v;saved=false;advance();return}
+   if(v==='none')pick=pick.indexOf('none')>=0?[]:['none'];else{pick=pick.filter(function(x){return x!=='none'});var i=pick.indexOf(v);if(i>=0)pick.splice(i,1);else pick.push(v)}paint()}
+  else if(t==='next'){if(pick.length){A[q.k]=pick.slice();saved=false;advance()}}
+  else if(t==='edit'){goTo(Number(b.dataset.i));paint();var n=g('nxQ');if(n)n.scrollIntoView({block:'center'})}
+  else if(t==='reset'){reset();paint();g('nxBox').scrollIntoView({block:'start'})}
+  else if(t==='move')RISK.tow();
+  else if(t==='card')EZ.openCard();
+  else if(t==='share')EZ.quickShare();
+  else if(t==='quote'&&done()){sync(rank(),level(),true);consultFromDiagnosis();var c=car(),f=g('car');if(f&&c.name&&!f.value)f.value=c.name}});
+ /* 사용자가 직접 누른 펼침만 기억 */
+ document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('#nxBox summary');if(!s)return;var d=s.parentElement;if(d.dataset.c)open[d.dataset.c]=!d.open});
+ function toks(k){var c=M.causes[k];return (tech(c.n)+' '+c.t).split(/[\s·()]+/).filter(function(x){return x.length>=2&&!/^(브레이크|엔진|에어컨|바퀴|장치|부품|이상|닳음|소리|연결|눌러|주는|고무|앞쪽|위쪽|받침)$/.test(x)})}
+ document.addEventListener('change',function(e){var t=e.target;if(!t.closest||!t.closest('#nxBox'))return;
+  if(t.dataset.car){var c=car();c[t.dataset.car]=t.value.trim();lset(CAR,c);if(t.tagName==='SELECT'){open.car=true;paint()}return}
+  if(t.id==='nxFile'&&t.files[0]){var my=++token;busy=true;ai=null;aiMsg='';var file=t.files[0];paint();
+   AIN.analyze(file,[M.sym],car().name).then(function(j){if(my!==token)return;var r=j.result||{},m={};
+    (r.parts||[]).slice(0,3).forEach(function(p){var n=String(p.name||''),k=M.brake?(/캘리퍼/.test(n)?'cal':/패드/.test(n)?'pad':/디스크|로터/.test(n)?'disc':/유압|브레이크액|브레이크 오일/.test(n)?'hyd':/습기|먼지|녹/.test(n)?'wet':''):Object.keys(M.causes).find(function(k){return toks(k).some(function(x){return n.indexOf(x)>=0})});if(k)m[k]=Math.max(m[k]||0,{'높음':3,'보통':2,'낮음':1}[p.chance]||1)});
+    ai={sound:r.sound||j.text||'',m:m,risk:r.risk}})
+   .catch(function(x){if(my===token)aiMsg=x&&x.msg?x.msg:'파일을 읽지 못했어요. 다른 녹음 파일로 다시 해 주세요.'})
+   .then(function(){if(my===token){busy=false;paint()}})}});
+ function off(){document.documentElement.classList.remove('nx-on');var r=g('result');if(r)r.classList.remove('nx-on')}
+ function memo(){var r=rank(),c=car(),KM={0:'3만km 미만',3:'3만~6만km',6:'6만~10만km',10:'10만km 이상'},PD={never:'바꾼 적 없음',old:'교체 후 3만km 이상',mid:'교체 후 1만~3만km',new:'교체 후 1만km 미만'};
+  var t='\n\n[고객 답변]\n'+list().filter(function(q){return A[q.k]!==undefined}).map(function(q){return '- '+q.q+' → '+label(q)}).join('\n')+'\n[답변 기준 의심 원인]\n'+(matched(r)?r.slice(0,3).map(function(x,i){return (i+1)+'. '+M.causes[x.k].t+' ('+PT[x.p]+')'}).join('\n'):'답변과 딱 맞는 원인 없음. 직접 점검 필요')+'\n[정비소 확인 요청]\n'+checks(r).map(function(x){return '- '+x}).join('\n');
+  var k=[c.name,KM[c.km]&&'주행거리 '+KM[c.km],M.brake&&PD[c.pad]&&'패드 '+PD[c.pad],c.since&&'증상 시작 '+c.since].filter(Boolean);if(k.length)t+='\n[차 정보] '+k.join(' / ');
+  if(ai&&ai.sound)t+='\n[AI가 들은 소리] '+ai.sound;return t}
+ var _m=comparisonMemo;comparisonMemo=function(){return on()?memo():_m()};
+ var _d=diagnoseCategory;diagnoseCategory=function(){reset();var c=car();if(c.since){delete c.since;lset(CAR,c)}return _d.apply(this,arguments)};
+ var _r=window.renderResult;window.renderResult=function(o){off();var x=_r.apply(this,arguments),m=null;try{m=o&&mode==='category'?build(o):null}catch(e){console.error(e)}
+  M=m;if(m&&m.base.length){var r=g('result');document.documentElement.classList.add('nx-on');r.classList.add('nx-on');r.insertAdjacentHTML('beforeend','<div id="nxBox"></div>');paint();window.scrollTo(0,0);setTimeout(function(){if(on()&&step===0&&!Object.keys(A).length)window.scrollTo(0,0)},150)}return x};
+ var _c=window.chooseCategory;window.chooseCategory=function(){off();return _c.apply(this,arguments)};
+ var _b=window.categoryBack;if(typeof _b==='function')window.categoryBack=function(){off();return _b.apply(this,arguments)};
+
+ /* ── 수리 후 실제 원인 기록 ── */
+ var db=null,rem={};(async function(){try{if(!window.claude||typeof claude.use!=='function')return;db=await claude.use('db');if(!db)return;db.collection(COL).onSnapshot(function(s){s.docs.forEach(function(x){var v=x.data();if(v&&v.id)rem[v.id]=v});admin()},function(){})}catch(e){}})();
+ function pend(){var n=Date.now();return lget(DONE,[]).find(function(x){return !x.done&&n-x.at>864e5&&n>(x.later||0)})}
+ function fixCard(){var b=g('nxFix'),x=pend();if(!b)return;var h=x?'<div class="nx-card"><p class="nx-h">지난번 "'+esc(x.sym)+'", 수리하셨나요?</p><p class="nx-note nx-0">실제 원인을 알려 주시면 진단이 더 정확해져요. 이름과 연락처는 받지 않아요.</p><div class="nx-o">'+x.c.map(function(c,i){return '<button type="button" data-fix="'+i+'">'+esc(c)+'</button>'}).join('')+'<button type="button" data-fix="x">다른 원인이었어요</button><button type="button" data-fix="later">아직 수리 전이에요</button></div></div>':'';if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+ function fix(v){var L=lget(DONE,[]),p=pend();if(!p)return;var x=L.find(function(y){return y.id===p.id});
+  if(v==='later'){x.later=Date.now()+7*864e5;lset(DONE,L);fixCard();return}
+  x.done=1;lset(DONE,L);var r={id:x.id,at:Date.now(),sym:x.sym,guess:x.c,no:v==='x'?0:Number(v)+1,actual:v==='x'?'다른 원인':x.c[Number(v)]};
+  var F=lget(FIXC,[]);F.unshift(r);lset(FIXC,F.slice(0,100));if(db)db.collection(COL).doc(r.id).set(r).catch(function(){});fixCard();if(typeof notify==='function')notify('알려 주셔서 감사해요. 진단을 더 정확하게 만드는 데 쓸게요.')}
+ function admin(){var a=g('admin');if(!a||a.classList.contains('hidden'))return;var an=g('ucAdmin')||g('c114AdmBar')||a.querySelector('h1');if(!an)return;var b=g('nxAdmin');if(!b){b=document.createElement('div');b.id='nxAdmin';an.insertAdjacentElement('afterend',b)}
+  var R={};lget(FIXC,[]).forEach(function(r){R[r.id]=r});Object.assign(R,rem);var L=Object.values(R).sort(function(x,y){return y.at-x.at}),n=L.length,one=L.filter(function(r){return r.no===1}).length,in3=L.filter(function(r){return r.no>0}).length;
+  var h='<div class="panel pre-adm"><h2>진단 정확도 <span>'+n+'건</span></h2><p class="muted">손님이 수리 후 알려준 실제 원인과 비교해요.</p>'+(n?'<p><b>1위가 맞음 '+Math.round(one/n*100)+'%</b> ('+one+'건) · <b>3위 안에 있음 '+Math.round(in3/n*100)+'%</b> ('+in3+'건)</p><div class="pre-tbl"><table class="ad-table"><thead><tr><th>날짜</th><th>증상</th><th>진단 1~3위</th><th>실제 원인</th></tr></thead><tbody>'+L.slice(0,300).map(function(r){return '<tr><td>'+new Date(r.at).toLocaleDateString('ko-KR')+'</td><td>'+esc(r.sym)+'</td><td>'+(r.guess||[]).map(esc).join('<br>')+'</td><td>'+esc(r.actual)+(r.no?' ('+esc(r.no)+'위)':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 기록이 없어요. 진단 하루 뒤부터 손님에게 물어봐요.</div>')+'</div>';if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}
+ setInterval(admin,1500);
+ function place(){var cp=g('catPick'),cs=g('categorySelect');if(!cs||!cp)return;
+  if(!g('nxFix')){cp.insertAdjacentHTML('beforebegin','<div id="nxFix"></div>');
+   g('nxFix').addEventListener('click',function(e){var b=e.target.closest('[data-fix]');if(b)fix(b.dataset.fix)})}
+  fixCard()}
+ place();setTimeout(place,900);setTimeout(place,2600);
+ return{reset:reset,rank:function(){return rank()},level:function(){return level()},model:function(){return M},list:function(){return list()},answers:function(){return A},place:place};
+})();
+</script>
+</body></html>
