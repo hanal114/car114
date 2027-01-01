@@ -1221,6 +1221,17 @@ html:not(.sd-on) .sd-back{display:none}
 header.top{display:none!important}
 html:not(.sd-on) #home > *:not(#quickHome):not(#salesRecruit):not(#publicGuides):not(#agPromo){display:none!important}
 .pg-back{display:flex;width:fit-content;align-items:center;min-height:44px;margin:12px 0 12px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
+/* 접는 정보 카드 */
+#publicGuides{padding-top:16px!important}
+.fold-card{margin:0 0 12px;border:1px solid #e6e1d6;border-radius:16px;background:#fff;box-shadow:0 4px 12px rgba(19,33,58,.05);overflow:hidden}
+.fold-h{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:14px 16px;border:0;background:#fff;text-align:left;cursor:pointer;color:#13213a}
+.fold-i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#f3f6fb;font-size:24px}
+.fold-t{flex:1;min-width:0}.fold-t b{display:block;font-size:17px;font-weight:900;line-height:1.35;word-break:keep-all}.fold-t small{display:block;margin-top:3px;font-size:13.5px;color:#6b7386;line-height:1.45;word-break:keep-all}
+.fold-a{flex:none;font-size:14px;color:#9a6b12;transition:transform .2s}
+.fold-h[aria-expanded="true"] .fold-a{transform:rotate(180deg)}
+.fold-h:focus-visible{outline:3px solid #4fb3ff;outline-offset:-3px}
+.fold-b{padding:4px 16px 16px;border-top:1px solid #f0ece3}
+#ezGuideIdx{margin-top:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5794,6 +5805,15 @@ window.SD=(function(){
   var ag=g('agPromo');if(pg&&ag&&pg.nextElementSibling!==ag)pg.insertAdjacentElement('afterend',ag);
   var qh=g('quickHome'),sr=g('salesRecruit');if(qh&&sr&&qh.nextElementSibling!==sr)qh.insertAdjacentElement('afterend',sr);
   if(sr&&pg&&sr.nextElementSibling!==pg&&!root.classList.contains('sd-on')){var d=g('diagSec');/* 진단 화면은 숨겨져 있어 위치 무관 */sr.insertAdjacentElement('afterend',pg);var ag2=g('agPromo');if(ag2)pg.insertAdjacentElement('afterend',ag2)}
+  /* 정보: 자주 묻는 질문 · 증상별 원인 → 눌러서 펼치는 카드 */
+  function fold(id,icon,title,desc,nodes,anchor){if(g(id)||!anchor||!nodes.length)return;var c=document.createElement('div');c.id=id;c.className='fold-card';
+   c.innerHTML='<button type="button" class="fold-h" aria-expanded="false" aria-controls="'+id+'B"><span class="fold-i" aria-hidden="true">'+icon+'</span><span class="fold-t"><b>'+title+'</b><small>'+desc+'</small></span><span class="fold-a" aria-hidden="true">▼</span></button><div class="fold-b" id="'+id+'B" hidden></div>';
+   anchor.parentNode.insertBefore(c,anchor);var body=c.querySelector('.fold-b');nodes.forEach(function(n){body.appendChild(n)});
+   c.querySelector('.fold-h').onclick=function(){var o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',o?'false':'true');body.hidden=o}}
+  if(pg&&!g('faqCard')){var h2=pg.querySelector(':scope > h2'),p1=pg.querySelector(':scope > p'),grid=pg.querySelector(':scope > .seo-grid');
+   if(h2&&grid){fold('faqCard','❓','자동차 수리·정비 정보와 자주 묻는 질문','수리 상담, 픽업·반납, 반값 기준 등 궁금한 점',[p1,grid].filter(Boolean),h2);h2.remove()}}
+  var gi=g('ezGuideIdx');if(gi&&!g('symCard')){var h3=gi.querySelector(':scope > h3'),mp=gi.querySelector(':scope > p'),ds=[].slice.call(gi.querySelectorAll(':scope > details'));
+   if(ds.length){fold('symCard','🔎','증상별 원인 알아보기','궁금한 증상을 누르면 원인과 확인 방법을 쉬운 말로 알려드려요',ds,gi.firstChild);if(h3)h3.remove();if(mp)mp.remove()}}
   /* 다른 화면마다 '처음 화면으로' 버튼 */
   document.querySelectorAll('.page').forEach(function(pgEl){if(pgEl.id==='home'||pgEl.id==='admin'||pgEl.querySelector('.feat-back,.pg-back'))return;var b=document.createElement('button');b.type='button';b.className='pg-back';b.textContent='← 처음 화면으로';b.onclick=function(){var st=history.state||{};if(st.c114&&st.c114!=='home')history.back();else show('home')};pgEl.insertBefore(b,pgEl.firstChild)});
  }
