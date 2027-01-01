@@ -1151,6 +1151,29 @@ input.jn-focus{outline:3px solid #c9a45c;box-shadow:0 0 0 6px #c9a45c33;transiti
 .ai-note{margin:12px 0 0;font-size:12.5px;color:#aab6cc;line-height:1.6}
 .ai-btns.one{grid-template-columns:1fr}.ai-btns.one .ai-file{min-height:58px;font-size:17px}
 #categorySelect>#carVideos{margin:18px 0 6px!important;width:auto!important;max-width:none!important}
+/* 첫 화면 단순화 */
+html:not(.sd-on) #home > *:not(#quickHome):not(#commCard):not(#publicGuides):not(#agPromo){display:none!important}
+html.sd-on #home > *:not(#diagSec){display:none!important}
+html.sd-on #quickHome{display:none!important}
+.quick-home{padding:22px 16px 18px!important;word-break:keep-all}
+.quick-home h2{margin:0 0 4px;font-size:clamp(22px,6.2vw,27px);font-weight:900;color:#13213a}
+.qh-sub{margin:0 0 16px;color:#5b6477;font-size:15.5px}
+.qh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qh-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:14px 6px;border-radius:18px;border:1px solid #e6e1d6;background:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(19,33,58,.06);color:#13213a}
+.qh-tile:active{transform:scale(.97)}
+.qh-ico{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;font-size:32px;background:#f3f6fb}
+.qh-tile b{font-size:clamp(14px,3.9vw,16px);font-weight:900;line-height:1.25;text-align:center}
+.qh-tile small{font-size:12px;font-weight:800;color:#9a6b12;background:#fbf3df;padding:2px 8px;border-radius:999px}
+.qh-sd{background:linear-gradient(160deg,#13213a,#1f3358);border:0;color:#fff}.qh-sd .qh-ico{background:rgba(255,255,255,.12)}.qh-sd small{background:#c9a45c;color:#13213a}
+.qh-half .qh-ico{background:#fff3e6}.qh-newcar .qh-ico{background:#eaf2ff}.qh-usedcar .qh-ico{background:#e9f7f0}.qh-book .qh-ico{background:#f4efff}.qh-ins .qh-ico{background:#fff0f0}
+.sd-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 12px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
+html:not(.sd-on) .sd-back{display:none}
+.comm-card{padding:20px 16px!important;word-break:keep-all}
+.comm-card h2{margin:0 0 6px;font-size:21px;font-weight:900}
+.comm-card p{margin:0 0 12px;color:#5b6477;font-size:15px;line-height:1.55}
+.comm-row{display:flex;flex-direction:column;gap:8px}
+.comm-b{min-height:50px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid #e6e1d6;background:#faf8f3;font-size:16px;font-weight:800;color:#13213a;cursor:pointer}
+.comm-card small{display:block;margin-top:10px;color:#8a7a55;font-weight:700}
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:10px;background:#0d1626;color:#fff;border:1.5px solid #c9a45c;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 12px 30px #0006;max-width:520px;margin:0 auto;animation:ezUp .25s ease-out;word-break:keep-all}
 .pwa-bar img{border-radius:10px;flex:none}.pwa-bar div{flex:1;min-width:0}.pwa-bar b{display:block;font-size:15px;color:#f3d98f}.pwa-bar small{display:block;font-size:12.5px;color:#c9cdd6}
 .pwa-go{flex:none;border:0;border-radius:10px;padding:10px 14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f6e6b8,#c9a45c);color:#0b1220;cursor:pointer;min-height:44px}
@@ -5531,7 +5554,7 @@ window.PRE=(function(){
  var LIMITED=true;if(!LIMITED)return;
  function g(id){return document.getElementById(id)}
  function diagSec(){var h=g('homeDiag')||g('categorySelect');return h?h.closest('.section'):null}
- var OK_ZONES=function(el){var d=diagSec();return (d&&d.contains(el))||(g('carVideos')&&g('carVideos').contains(el))||(g('agPromo')&&g('agPromo').contains(el))||(g('aiNoise')&&g('aiNoise').contains(el))};
+ var OK_ZONES=function(el){var d=diagSec();return (d&&d.contains(el))||(g('carVideos')&&g('carVideos').contains(el))||(g('agPromo')&&g('agPromo').contains(el))||(g('aiNoise')&&g('aiNoise').contains(el))||(g('quickHome')&&g('quickHome').contains(el))||(g('commCard')&&g('commCard').contains(el))};
  var NAV_SEL='[onclick*="consultFromDiagnosis"],.sv-go,[onclick*="MEM.saveResult"],[onclick*="RISK.tow"],[onclick*="show("],[onclick*="JOIN."],[onclick*="SALES."],[data-page]';
  var CLICK_SEL='a,button,[onclick],[role="button"],input,select,textarea,label,summary,.card,[data-cat]';
  /* 준비중 안내 */
@@ -5544,7 +5567,8 @@ window.PRE=(function(){
   if(window.PRE&&el.closest('[onclick*="consultFromDiagnosis"],.sv-go')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();PRE.open();return}
   var home=g('home'),inHome=home&&home.contains(el);
   var block=false;
-  if(inHome){block=!OK_ZONES(el)||!!el.closest(NAV_SEL)}
+  if(inHome&&el.closest('#publicGuides')){block=false}
+  else if(inHome){block=!OK_ZONES(el)||!!el.closest(NAV_SEL)}
   else if(el.closest('footer,#dispatchFab,.pwa-bar,#pwaBar')){block=!(el.tagName==='A'&&/^https?:/.test(el.getAttribute('href')||'')&&!/car114/.test(el.getAttribute('href')))}
   if(block){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();soon()}
  },true);
@@ -5554,7 +5578,7 @@ window.PRE=(function(){
   m.innerHTML='<div class="nt-card"><div class="nt-badge">📢 운영 안내</div><h2 id="c114NoticeT"><em>당분간 무료 셀프진단서비스만</em><br>운영합니다</h2><p>차에 이상한 증상이 있으면 지금 바로 무료로 확인해 보세요.</p><button type="button" class="nt-go">🔍 무료 셀프진단 시작하기</button><p class="nt-date">📅 2027년 3월부터 정상 운영됩니다</p><button type="button" class="nt-close">닫기</button></div>';
   document.body.appendChild(m);document.documentElement.style.overflow='hidden';
   function close(go){m.remove();document.documentElement.style.overflow='';try{sessionStorage.setItem('c114-notice','1')}catch(e){}
-   if(go){var t=g('catPick')||g('categoryGrid');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}}
+   if(go){if(window.SD)SD.open(true);var t=g('catPick')||g('categoryGrid');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}}
   m.querySelector('.nt-go').onclick=function(){close(true)};m.querySelector('.nt-close').onclick=function(){close(false)};
   m.addEventListener('click',function(e){if(e.target===m)close(false)});
   setTimeout(function(){m.querySelector('.nt-go').focus()},50)}
@@ -5618,6 +5642,44 @@ window.PRE=(function(){
    step=st;cur=id;window.scrollTo(0,0);
   }finally{popping=false}
  });
+})();
+
+</script><script>
+/* 첫 화면 단순화: 6개 아이콘 → 각 서비스. 셀프진단을 누르면 진단 화면, 뒤로 가기로 첫 화면 */
+window.SD=(function(){
+ function g(id){return document.getElementById(id)}
+ var root=document.documentElement;
+ var TILES=[
+  ['sd','🩺','셀프진단','1분 무료'],
+  ['half','🔧','반값차수리','3월 오픈'],
+  ['newcar','🚘','신차 싸게 구입',''],
+  ['usedcar','🚙','중고차 싸게 구입',''],
+  ['book','📒','차계부',''],
+  ['ins','🛡️','보험비교','']];
+ function soon(){if(window.C114_SOON)C114_SOON()}
+ function setup(){var home=g('home');if(!home)return;
+  var hd=g('homeDiag')||g('categorySelect');var sec=hd&&hd.closest('#home > *');if(sec&&!sec.id)sec.id='diagSec';
+  if(!g('quickHome')){home.insertAdjacentHTML('afterbegin','<section id="quickHome" class="section quick-home" aria-labelledby="qhT"><h2 id="qhT">무엇을 도와드릴까요?</h2><p class="qh-sub">차 몰라도 괜찮아요. 필요한 것을 눌러 보세요.</p><div class="qh-grid">'+
+   TILES.map(function(t){return '<button type="button" class="qh-tile qh-'+t[0]+'" data-k="'+t[0]+'"><span class="qh-ico" aria-hidden="true">'+t[1]+'</span><b>'+t[2]+'</b>'+(t[3]?'<small>'+t[3]+'</small>':'')+'</button>'}).join('')+'</div></section>');
+   g('quickHome').addEventListener('click',function(e){var b=e.target.closest('.qh-tile');if(!b)return;var k=b.dataset.k;
+    if(k==='sd')open(true);else if(k==='half'){if(window.PRE)PRE.open();else soon()}else soon()})}
+  var sec2=g('diagSec');if(sec2&&!g('sdBack')){sec2.insertAdjacentHTML('afterbegin','<button type="button" id="sdBack" class="sd-back">← 처음 화면으로</button>');g('sdBack').onclick=back}
+  var pg=g('publicGuides');
+  if(pg&&!g('commCard')){pg.insertAdjacentHTML('beforebegin','<section id="commCard" class="section comm-card"><h2>🗣 커뮤니티</h2><p>내 차 고민을 나누고, 정비 후기와 꿀팁을 함께 보는 공간이에요.</p><div class="comm-row"><button type="button" class="comm-b">💬 차 고민 묻고 답하기</button><button type="button" class="comm-b">⭐ 정비 후기</button><button type="button" class="comm-b">💡 운전자 꿀팁</button></div><small>2027년 3월 정식 오픈과 함께 열려요.</small></section>');
+   g('commCard').addEventListener('click',function(e){if(e.target.closest('.comm-b'))soon()})}
+  /* 정보 묶음을 맨 아래쪽에: 커뮤니티 → 정보 → 오토가이드 */
+  var ag=g('agPromo');if(pg&&ag&&pg.nextElementSibling!==ag)pg.insertAdjacentElement('afterend',ag);
+ }
+ function isOn(){return root.classList.contains('sd-on')}
+ function on(v){root.classList.toggle('sd-on',!!v)}
+ function open(push){on(true);if(push){try{history.pushState({c114:'home',step:'sd'},'','#home')}catch(e){}}window.scrollTo(0,0)}
+ function back(){var s=history.state||{};if(s.step==='sd'||s.c114==='diagnosis'||s.step==='detail'||s.step==='result'){history.back()}else{on(false);window.scrollTo(0,0)}}
+ /* 진단 단계로 들어가면 진단 화면 유지 */
+ ['chooseCategory','renderResult'].forEach(function(fn){var o=window[fn];if(typeof o!=='function')return;window[fn]=function(){on(true);return o.apply(this,arguments)};try{if(fn==='chooseCategory')chooseCategory=window[fn];else renderResult=window[fn]}catch(e){}});
+ window.addEventListener('popstate',function(ev){var s=ev.state||{};var st=s.step||'';var sd=s.c114==='diagnosis'||st==='sd'||st==='detail'||st==='result';
+  if(s.base||!sd){if((s.c114||'home')==='home')on(false)}else on(true)});
+ setup();setTimeout(setup,800);setTimeout(setup,2500);
+ return{open:open,back:back,on:on};
 })();
 
 </script></body></html>
