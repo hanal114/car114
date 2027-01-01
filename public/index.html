@@ -1388,6 +1388,15 @@ header.top .logo span{font-size:28px!important}
 .sl-wide-tags em{font-style:normal;font-size:14px;font-weight:600;color:#3a3f4b}
 .sl-wide-tags em:before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;vertical-align:middle;background:currentColor;border-radius:1px;opacity:.5}
 .sl-wide>i{font-style:normal;font-weight:800;font-size:17px;padding:12px 18px;border-radius:8px;color:#fff;background:#0c0d11;text-align:center}
+/* 홈 카드 3개(오토가이드 · 영업 파트너 · 제휴 광고) 크기 통일: 폭·모서리·여백은 여기서, 높이는 아래 스크립트에서 맞춤 */
+.sl-recruit{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0}
+.ag-promo,.sl-rc,.sl-wide{box-sizing:border-box;width:100%;border-radius:22px;padding:22px 20px!important;display:flex;flex-direction:column;justify-content:space-between}
+.ag-promo.hidden{display:none}
+.ag-promo .ag-tag{align-self:flex-start}
+.ag-promo .ag-row{margin-top:auto;padding-top:16px}
+.sl-wide{margin-top:var(--card-gap,28px)}
+.sl-rc>i,.sl-wide>i{padding:14px 20px;border-radius:12px}
+.sl-rc-pts{gap:6px}.sl-rc-pts em{font-size:13px;padding:6px 9px}
 /* 페이지 */
 .sl-page{word-break:keep-all}
 .sl-hero{background:linear-gradient(160deg,#0d1626,#1b2a44);color:#fff;border-radius:20px;padding:26px 20px;margin-bottom:16px}
@@ -5507,6 +5516,25 @@ window.QDUP=(function(){
  }
  function fit(){var h=document.querySelector('#whyHalf h3');if(!h||!h.offsetWidth)return;h.style.fontSize='';var f=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth&&f>12&&n++<30){f-=1;h.style.fontSize=f+'px'}}
  run();setTimeout(run,600);setTimeout(function(){run();fit()},2000);window.addEventListener('resize',fit);
+})();
+
+</script><script>
+/* 홈 카드 3개(오토가이드 · 영업 파트너 · 제휴 광고) 높이를 가장 큰 카드에 맞춤 */
+(function(){
+ var seen=null;
+ function sync(){
+  var box=document.getElementById('salesRecruit'),ag=document.getElementById('agPromo');if(!box||!ag)return;
+  var c=[ag,box.querySelector('.sl-rc'),box.querySelector('.sl-wide')];if(c.indexOf(null)>=0)return;
+  if(window.ResizeObserver&&seen!==box){seen=box;new ResizeObserver(sync).observe(box)}
+  if(!box.offsetWidth)return;
+  c.forEach(function(x){x.style.minHeight=''});
+  var h=Math.ceil(Math.max.apply(null,c.map(function(x){return x.getBoundingClientRect().height})));
+  c.forEach(function(x){x.style.minHeight=h+'px'});
+  var gap=box.getBoundingClientRect().top-ag.getBoundingClientRect().bottom;
+  if(box.previousElementSibling===ag&&gap>0)box.style.setProperty('--card-gap',gap+'px');
+ }
+ sync();setTimeout(sync,700);setTimeout(sync,2100);window.addEventListener('load',sync);window.addEventListener('resize',sync);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);
 })();
 
 </script><script>
