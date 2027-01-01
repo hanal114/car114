@@ -5803,8 +5803,11 @@ window.SD=(function(){
    g('commCard').addEventListener('click',function(e){if(e.target.closest('.comm-b'))soon()})}
   /* 정보 묶음을 맨 아래쪽에: 커뮤니티 → 정보 → 오토가이드 */
   var ag=g('agPromo');if(pg&&ag&&pg.nextElementSibling!==ag)pg.insertAdjacentElement('afterend',ag);
-  var qh=g('quickHome'),sr=g('salesRecruit');if(qh&&sr&&qh.nextElementSibling!==sr)qh.insertAdjacentElement('afterend',sr);
-  if(sr&&pg&&sr.nextElementSibling!==pg&&!root.classList.contains('sd-on')){var d=g('diagSec');/* 진단 화면은 숨겨져 있어 위치 무관 */sr.insertAdjacentElement('afterend',pg);var ag2=g('agPromo');if(ag2)pg.insertAdjacentElement('afterend',ag2)}
+  /* 첫 화면 순서: 아이콘 → 정보 → 오토가이드 → 영업 파트너·제휴 */
+  var qh=g('quickHome'),sr=g('salesRecruit'),ag2=g('agPromo');
+  if(qh&&pg&&qh.nextElementSibling!==pg)qh.insertAdjacentElement('afterend',pg);
+  if(pg&&ag2&&pg.nextElementSibling!==ag2)pg.insertAdjacentElement('afterend',ag2);
+  if(ag2&&sr&&ag2.nextElementSibling!==sr)ag2.insertAdjacentElement('afterend',sr);
   /* 정보: 자주 묻는 질문 · 증상별 원인 → 눌러서 펼치는 카드 */
   function fold(id,icon,title,desc,nodes,anchor){if(g(id)||!anchor||!nodes.length)return;var c=document.createElement('div');c.id=id;c.className='fold-card';
    c.innerHTML='<button type="button" class="fold-h" aria-expanded="false" aria-controls="'+id+'B"><span class="fold-i" aria-hidden="true">'+icon+'</span><span class="fold-t"><b>'+title+'</b><small>'+desc+'</small></span><span class="fold-a" aria-hidden="true">▼</span></button><div class="fold-b" id="'+id+'B" hidden></div>';
