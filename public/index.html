@@ -5403,11 +5403,8 @@ return {install,close,dismiss};
   var P=window.PLAIN||{};
   /* 시동: 점프로 시동이 걸리는 경우 (배터리 방전 → 배터리 수명 / 발전기 충전 불량 / 대기 전류 소모) */
   var G=GROUPS.find(function(g){return g[0]==='시동'});
-  if(G&&!G[2].some(function(x){return x[0]==='점프하면 시동이 걸림'})){
-   G[2].unshift(['점프하면 시동이 걸림','발전기·배터리·시동을 꺼도 계속 소모되는 전기','충전 전압과 배터리 상태 점검','주의']);
-  }
-  if(P['발전기']&&!P['발전기'][2].some(function(q){return /점프/.test(q[0])})){
-   P['발전기'][2].splice(1,0,['점프로 시동을 건 뒤 30분 넘게 달렸는데도 다음에 또 시동이 안 걸리나요?','정상이면 달리는 동안 발전기가 배터리를 다시 채워요.']);
+  if(G&&!G[2].some(function(x){return x[0]==='점프선 연결해야만 시동이 걸림'})){
+   G[2].unshift(['점프선 연결해야만 시동이 걸림','발전기·배터리·시동을 꺼도 계속 소모되는 전기','충전 전압과 배터리 상태 점검','주의']);
   }
  }catch(e){console.error(e)}
 })();
@@ -6045,7 +6042,11 @@ window.NX=(function(){
    var base=[];Object.keys(cs).forEach(function(k){if(by[k]&&by[k][0])base.push(by[k][0])});
    if(names.length===1&&by.c0)base=by.c0.slice(0,3);
    if(names.length===2)Object.keys(cs).forEach(function(k){if(base.length<3&&by[k]&&by[k][1])base.push(by[k][1])});
-   m={causes:cs,base:base,ex:by,hi:5.3,mid:2.3}}
+   m={causes:cs,base:base,ex:by,hi:5.3,mid:2.3};
+   /* 점프선 연결해야만 시동이 걸림: 다시 걸 때도 점프가 필요한지 먼저 물어 발전기와 배터리·암전류를 가름 */
+   if(/^점프선 연결해야만 시동이 걸림/.test(sym)){var K=function(re){return Object.keys(cs).find(function(k){return re.test(cs[k].n)})},ga=K(/발전기/),ba=K(/배터리/),dr=K(/소모|암전류/),y={},no={};
+    if(ga){y[ga]=4;no[ga]=-3}if(ba){y[ba]=1;no[ba]=2}if(dr){y[dr]=-2;no[dr]=2}
+    base.unshift({k:'qjump',q:'시동 끈 후 다시 시동 걸 때도 점프선을 연결해야 하나요?',tip:'확인 방법: 점프로 시동을 걸고 10분 이상 달린 뒤, 시동을 껐다가 바로 다시 걸어 보세요.',yn:1,o:[['y','예',y],['n','아니요',no],['u','모르겠어요',{}]]})}}
   var ck=(window.RISK_CHECKS?RISK_CHECKS(sym):[]),QD=window.QDUP;m.auto=0;
   var so=[];ck.forEach(function(x,i){if(QD&&QD.restated(sym,x[0])){m.auto=Math.max(m.auto,x[1]);return}so.push(['s'+i,SAFE[x[0]]||x[0],m.brake?HYD[i]:{},x[1]])});
   if(o.risk==='긴급'||MIN3.test(sym))m.auto=Math.max(m.auto,3);if(MIN4.test(sym))m.auto=4;
@@ -6074,7 +6075,7 @@ window.NX=(function(){
  function done(){return list().every(function(q){return A[q.k]!==undefined})}
  function car(){return lget(CAR,{})||{}}
  function rank(){var L=list(),s=raw(L),why={};Object.keys(s).forEach(function(k){why[k]=[]});
-  L.forEach(function(q){opts(q).forEach(function(x){Object.keys(x[2]||{}).forEach(function(k){if(x[2][k]>0&&x[0]!=='none')why[k].push(q.yn?q.q.replace(/\?$/,'')+' → 예':x[1])})})});
+  L.forEach(function(q){opts(q).forEach(function(x){Object.keys(x[2]||{}).forEach(function(k){if(x[2][k]>0&&x[0]!=='none')why[k].push(q.yn?q.q.replace(/\?$/,'')+' → '+x[1]:x[1])})})});
   if(M.brake){var c=car();if(c.pad==='old'||(c.pad==='never'&&/^(3|6|10)$/.test(c.km||''))){s.pad+=2;why.pad.push('패드를 바꾼 지 3만km가 넘었어요')}
    if(c.pad==='new'){s.pad-=2;s.wet+=1;why.wet.push('패드를 바꾼 지 얼마 안 됐어요')}}
   if(ai)Object.keys(ai.m).forEach(function(k){s[k]+=ai.m[k];why[k].push('AI가 녹음한 소리에서 의심했어요')});
