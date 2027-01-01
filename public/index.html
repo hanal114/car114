@@ -1164,8 +1164,6 @@ html.sd-on #quickHome{display:none!important}
 .qh-tile small{font-size:12px;font-weight:800;color:#9a6b12;background:#fbf3df;padding:2px 8px;border-radius:999px}
 .qh-sd{background:linear-gradient(160deg,#13213a,#1f3358);border:0;color:#fff}.qh-sd .qh-ico{background:rgba(255,255,255,.12)}.qh-sd small{background:#c9a45c;color:#13213a}
 .qh-half .qh-ico{background:#fff3e6}.qh-newcar .qh-ico{background:#eaf2ff}.qh-usedcar .qh-ico{background:#e9f7f0}.qh-book .qh-ico{background:#f4efff}.qh-ins .qh-ico{background:#fff0f0}
-.sd-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 12px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
-html:not(.sd-on) .sd-back{display:none}
 .comm-card{padding:20px 16px!important;word-break:keep-all}
 .comm-card h2{margin:0 0 6px;font-size:21px;font-weight:900}
 .comm-card p{margin:0 0 12px;color:#5b6477;font-size:15px;line-height:1.55}
@@ -1214,13 +1212,10 @@ html:not(.sd-on) .sd-back{display:none}
 .cb-empty{color:#7a8499;text-align:center;padding:16px 0}
 .cb-csv{margin-top:14px;min-height:46px;width:100%;border:1px solid #d5dae3;background:#fff;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
 .qh-usedcar small{background:#fff3c4;color:#7a5a00}
-.feat-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
-.feat-back{display:flex!important;width:fit-content}
 .cb-csv{color:#13213a!important;background:#fff!important}
 /* 첫 화면: 아이콘 6개 + 영업 파트너·제휴 + 자동차 정보 + 오토가이드만 */
 header.top .brand-tagline{display:none!important}
 html:not(.sd-on) #home > *:not(#quickHome):not(#carVideos):not(#salesRecruit):not(#publicGuides):not(#agPromo){display:none!important}
-.pg-back{display:flex;width:fit-content;align-items:center;min-height:44px;margin:12px 0 12px;padding:8px 14px;border:1px solid #d5dae3;background:#fff;border-radius:999px;font-size:15px;font-weight:800;color:#13213a;cursor:pointer}
 /* 접는 정보 카드 */
 #publicGuides{padding-top:16px!important}
 .fold-card{margin:0 0 12px;border:1px solid #e6e1d6;border-radius:16px;background:#fff;box-shadow:0 4px 12px rgba(19,33,58,.05);overflow:hidden}
@@ -5778,7 +5773,7 @@ window.FEAT=(function(){
  (async function(){try{if(!window.claude||typeof claude.use!=='function')return;db=await claude.use('db');if(!db)return;db.collection(NCOL).onSnapshot(function(s){ncRemote=s.docs.map(function(d){return d.data()}).filter(Boolean);admin()},function(){})}catch(e){}})();
  function lget(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}}
  function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
- function page(id,html){if(g(id))return;var m=document.querySelector('main.container')||document.body;var d=document.createElement('div');d.className='page hidden feat-page';d.id=id;d.innerHTML='<div class="section feat-wrap"><button type="button" class="feat-back">← 처음 화면으로</button>'+html+'</div>';m.appendChild(d);d.querySelector('.feat-back').onclick=function(){if(history.state&&history.state.c114===id)history.back();else show('home')}}
+ function page(id,html){if(g(id))return;var m=document.querySelector('main.container')||document.body;var d=document.createElement('div');d.className='page hidden feat-page';d.id=id;d.innerHTML='<div class="section feat-wrap">'+html+'</div>';m.appendChild(d)}
  /* ── 신차 싸게 구입 ── */
  var BR=['현대','기아','제네시스','쉐보레','르노코리아','KG모빌리티','BMW','벤츠','아우디','볼보','테슬라','렉서스·토요타','기타'];
  function newcar(){page('newcar','<span class="feat-badge">🚘 신차</span><h1 class="feat-h">신차, 발품 없이 싸게 사세요</h1><p class="feat-sub">원하는 차를 남기면 여러 판매처의 <b>할인·프로모션 견적</b>을 비교해서 알려드려요. 견적 비교는 무료이고, 사지 않아도 괜찮아요.</p>'+
@@ -5914,7 +5909,6 @@ window.SD=(function(){
    TILES.map(function(t){return '<button type="button" class="qh-tile qh-'+t[0]+'" data-k="'+t[0]+'"><span class="qh-ico" aria-hidden="true">'+t[1]+'</span><b>'+t[2]+'</b>'+(t[3]?'<small>'+t[3]+'</small>':'')+'</button>'}).join('')+'</div></section>');
    g('quickHome').addEventListener('click',function(e){var b=e.target.closest('.qh-tile');if(!b)return;var k=b.dataset.k;
     if(k==='sd')open(true);else if(k==='half'){if(typeof show==='function')show('apply')}else if(k==='newcar'){if(typeof show==='function')show('newcar')}else if(k==='book'){if(typeof show==='function')show('carbook')}else if(k==='usedcar'){if(typeof show==='function')show('usedcar')}else if(k==='ins'){if(window.INS&&INS.open)INS.open('car');else{var h=g('insHome');if(h)h.scrollIntoView({behavior:'smooth'})}}else soon()})}
-  var sec2=g('diagSec');if(sec2&&!g('sdBack')){sec2.insertAdjacentHTML('afterbegin','<button type="button" id="sdBack" class="sd-back">← 처음 화면으로</button>');g('sdBack').onclick=back}
   var pg=g('publicGuides');
   if(pg&&!g('commCard')){pg.insertAdjacentHTML('beforebegin','<section id="commCard" class="section comm-card"><h2>🗣 커뮤니티</h2><p>내 차 고민을 나누고, 정비 후기와 꿀팁을 함께 보는 공간이에요.</p><div class="comm-row"><button type="button" class="comm-b">💬 차 고민 묻고 답하기</button><button type="button" class="comm-b">⭐ 정비 후기</button><button type="button" class="comm-b">💡 운전자 꿀팁</button></div><small>2027년 3월 정식 오픈과 함께 열려요.</small></section>');
    g('commCard').addEventListener('click',function(e){if(e.target.closest('.comm-b'))soon()})}
@@ -5935,8 +5929,6 @@ window.SD=(function(){
    if(h2&&grid){fold('faqCard','❓','자동차 수리·정비 정보와 자주 묻는 질문','수리 상담, 픽업·반납, 반값 기준 등 궁금한 점',[p1,grid].filter(Boolean),h2);h2.remove()}}
   var gi=g('ezGuideIdx');if(gi&&!g('symCard')){var h3=gi.querySelector(':scope > h3'),mp=gi.querySelector(':scope > p'),ds=[].slice.call(gi.querySelectorAll(':scope > details'));
    if(ds.length){fold('symCard','🔎','증상별 원인 알아보기','궁금한 증상을 누르면 원인과 확인 방법을 쉬운 말로 알려드려요',ds,gi.firstChild);if(h3)h3.remove();if(mp)mp.remove()}}
-  /* 다른 화면마다 '처음 화면으로' 버튼 */
-  document.querySelectorAll('.page').forEach(function(pgEl){if(pgEl.id==='home'||pgEl.id==='admin'||pgEl.querySelector('.feat-back,.pg-back'))return;var b=document.createElement('button');b.type='button';b.className='pg-back';b.textContent='← 처음 화면으로';b.onclick=function(){var st=history.state||{};if(st.c114&&st.c114!=='home')history.back();else show('home')};pgEl.insertBefore(b,pgEl.firstChild)});
  }
  function isOn(){return root.classList.contains('sd-on')}
  function on(v){root.classList.toggle('sd-on',!!v)}
