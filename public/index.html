@@ -5774,7 +5774,7 @@ window.FEAT=(function(){
  function page(id,html){if(g(id))return;var m=document.querySelector('main.container')||document.body;var d=document.createElement('div');d.className='page hidden feat-page';d.id=id;d.innerHTML='<div class="section feat-wrap">'+html+'</div>';m.appendChild(d)}
  /* ── 신차 싸게 구입 ── */
  var BR=['현대','기아','제네시스','쉐보레','르노코리아','KG모빌리티','BMW','벤츠','아우디','볼보','테슬라','렉서스·토요타','기타'];
- function newcar(){page('newcar','<span class="feat-badge">🚘 신차</span><h1 class="feat-h">신차, 발품 없이 싸게 사세요</h1><p class="feat-sub">원하는 차를 남기면 여러 판매처의 <b>할인·프로모션 견적</b>을 비교해서 알려드려요. 견적 비교는 무료이고, 사지 않아도 괜찮아요.</p>'+
+ function newcar(){page('newcar','<span class="feat-badge">🚘 신차</span><h1 class="feat-h">신차, 발품 없이 싸게 사세요</h1><p class="feat-sub">원하는 차를 남기면 여러 판매처의 <b>할인·프로모션 견적</b>을 비교해서 알려드려요. 견적 비교는 무료이고, 사지 않아도 괜찮아요.</p><p class="feat-sub nc-up" style="color:#13213a;font-weight:800"><b style="font-weight:800">같은 가격이면 서비스 업그레이드 보장(썬팅, 블랙박스, 유리막코팅 등)</b></p>'+
   '<ol class="feat-steps"><li><b>1</b>원하는 차 남기기</li><li><b>2</b>여러 판매처 견적 비교</li><li><b>3</b>가장 좋은 조건 안내</li></ol>'+
   '<form id="ncForm" class="feat-form" novalidate><label>브랜드 <em>*</em><select id="ncBrand" required><option value="">골라 주세요</option>'+BR.map(function(b){return '<option>'+b+'</option>'}).join('')+'</select></label>'+
   '<label>차종·트림 <em>*</em><input id="ncModel" placeholder="예: 그랜저 하이브리드 익스클루시브" required></label>'+
@@ -5783,11 +5783,12 @@ window.FEAT=(function(){
   '<label>연락처 <em>*</em><input id="ncTel" type="tel" inputmode="tel" placeholder="010-0000-0000" required></label>'+
   '<label>궁금한 점 <small>(선택)</small><textarea id="ncMemo" rows="3" placeholder="예: 색상은 흰색, 선루프 원해요"></textarea></label>'+
   '<label class="feat-ok"><input type="checkbox" id="ncAgree"><span>견적 안내 연락을 위해 연락처·차종·지역을 수집·이용하는 데 동의합니다. (보관: 상담 종료 후 1년)</span></label>'+
+  '<label class="feat-ok"><input type="checkbox" id="ncThird"><span>[선택] 할부, 보험 진행 시 제3자 정보제공에 동의합니다.</span></label>'+
   '<p class="feat-msg" id="ncMsg" role="alert"></p><button class="feat-go" type="submit">무료 견적 비교 신청</button></form>');
   g('ncForm').onsubmit=function(e){e.preventDefault();var v=function(i){return g(i).value.trim()},m=g('ncMsg');
    var bad=!v('ncBrand')?['ncBrand','브랜드를 골라 주세요.']:!v('ncModel')?['ncModel','차종을 적어 주세요.']:!v('ncArea')?['ncArea','사는 지역을 적어 주세요.']:!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(v('ncTel'))?['ncTel','연락처를 010-0000-0000 형식으로 적어 주세요.']:!g('ncAgree').checked?['ncAgree','개인정보 수집·이용에 동의해 주세요.']:null;
    if(bad){m.textContent=bad[1];g(bad[0]).focus();return}
-   var r={id:'nc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),brand:v('ncBrand'),model:v('ncModel'),when:v('ncWhen'),area:v('ncArea'),tel:v('ncTel'),memo:v('ncMemo')};
+   var r={id:'nc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),brand:v('ncBrand'),model:v('ncModel'),when:v('ncWhen'),area:v('ncArea'),tel:v('ncTel'),memo:v('ncMemo'),third:g('ncThird').checked};
    var l=lget(NLK,[]);l.unshift(r);lset(NLK,l.slice(0,100));
    (db?db.collection(NCOL).doc(r.id).set(r):Promise.resolve()).catch(function(){}).then(function(){g('ncForm').outerHTML='<div class="feat-done"><div>✅</div><h2>견적 비교 신청 완료!</h2><p><b>'+esc(r.brand+' '+r.model)+'</b> 견적을 비교해서 <b>'+esc(r.tel)+'</b>로 연락드릴게요.</p><button type="button" class="feat-go" onclick="show(\'home\')">처음 화면으로</button></div>'})}}
  /* ── 차계부 ── */
@@ -5828,7 +5829,7 @@ window.FEAT=(function(){
  function admin(){var a=g('admin');if(!a||a.classList.contains('hidden'))return;var anchor=g('preAdmin')||g('c114AdmBar')||a.querySelector('h1');if(!anchor)return;
   var box=g('ncAdmin');if(!box){box=document.createElement('div');box.id='ncAdmin';anchor.insertAdjacentElement('afterend',box)}
   var m={};lget(NLK,[]).forEach(function(r){m[r.id]=r});(ncRemote||[]).forEach(function(r){if(r&&r.id)m[r.id]=r});var L=Object.values(m).sort(function(x,y){return y.at-x.at});
-  var h='<div class="panel pre-adm"><h2>🚘 신차 견적 비교 신청 <span>'+L.length+'건</span></h2>'+(L.length?'<div class="pre-tbl"><table class="ad-table"><thead><tr><th>신청일</th><th>차종</th><th>구매 시기</th><th>지역</th><th>연락처</th><th>메모</th></tr></thead><tbody>'+L.slice(0,300).map(function(r){return '<tr><td>'+new Date(r.at).toLocaleDateString('ko-KR')+'</td><td>'+esc(r.brand+' '+r.model)+'</td><td>'+esc(r.when)+'</td><td>'+esc(r.area)+'</td><td>'+esc(r.tel)+'</td><td>'+esc(r.memo)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 신청이 없어요.</div>')+'</div>';
+  var h='<div class="panel pre-adm"><h2>🚘 신차 견적 비교 신청 <span>'+L.length+'건</span></h2>'+(L.length?'<div class="pre-tbl"><table class="ad-table"><thead><tr><th>신청일</th><th>차종</th><th>구매 시기</th><th>지역</th><th>연락처</th><th>할부·보험 제3자 동의</th><th>메모</th></tr></thead><tbody>'+L.slice(0,300).map(function(r){return '<tr><td>'+new Date(r.at).toLocaleDateString('ko-KR')+'</td><td>'+esc(r.brand+' '+r.model)+'</td><td>'+esc(r.when)+'</td><td>'+esc(r.area)+'</td><td>'+esc(r.tel)+'</td><td>'+(r.third?'동의':'-')+'</td><td>'+esc(r.memo)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">아직 신청이 없어요.</div>')+'</div>';
   if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
 
  /* ── 중고차 싸게 구입 (다음카 프로그램: 차 3대 추천 · 무료 매물 확인) ── */
